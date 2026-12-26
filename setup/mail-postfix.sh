@@ -98,9 +98,20 @@ tools/editconf.py /etc/postfix/main.cf \
 #   that filters out privacy-sensitive headers on mail being sent out by
 #   authenticated users.  By default Postfix also applies this to attached
 #   emails but we turn this off by setting nested_header_checks empty.
+# * Load our own OpenSSL settings, see below.
+#
+# The OpenSSL settings in smtpd_openssl.cnf stop the server from signing the TLS 1.2 key exchange with
+# SHA-1 or SHA-224 hashes (see RFC 9155). Postfix has no setting of its own for this. They are set per
+# service in master.cf rather than in main.cf so that they don't apply to outgoing mail, where
+# they could cost us encryption with old servers. The file must be in place before the services use it,
+# because Postfix turns TLS off if it can't load it.
+cp conf/postfix_smtpd_openssl.cnf /etc/postfix/smtpd_openssl.cnf
+chmod 644 /etc/postfix/smtpd_openssl.cnf
 tools/editconf.py /etc/postfix/master.cf -s -w \
 	"smtps=inet n       -       -       -       -       smtpd
 	  -o smtpd_tls_wrappermode=yes
+	  -o tls_config_file=/etc/postfix/smtpd_openssl.cnf
+	  -o tls_config_name=smtpd
 	  -o smtpd_sasl_auth_enable=yes
 	  -o syslog_name=postfix/submission
 	  -o smtpd_milters=inet:127.0.0.1:8891
@@ -110,10 +121,18 @@ tools/editconf.py /etc/postfix/master.cf -s -w \
 	  -o syslog_name=postfix/submission
 	  -o smtpd_milters=inet:127.0.0.1:8891
 	  -o smtpd_tls_security_level=encrypt
+	  -o tls_config_file=/etc/postfix/smtpd_openssl.cnf
+	  -o tls_config_name=smtpd
 	  -o cleanup_service_name=authclean" \
 	"authclean=unix  n       -       -       -       0       cleanup
 	  -o header_checks=pcre:/etc/postfix/outgoing_mail_header_filters
 	  -o nested_header_checks="
+
+# Use the same OpenSSL settings on port 25. This uses postconf because editconf.py can't tell the "smtp inet"
+# service (incoming mail) from the "smtp unix" service (outgoing mail).
+postconf -P \
+	smtp/inet/tls_config_file=/etc/postfix/smtpd_openssl.cnf \
+	smtp/inet/tls_config_name=smtpd
 
 # Install the `outgoing_mail_header_filters` file required by the new 'authclean' service.
 cp conf/postfix_outgoing_mail_header_filters /etc/postfix/outgoing_mail_header_filters
