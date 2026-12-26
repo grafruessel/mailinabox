@@ -58,9 +58,9 @@ See the [setup guide](https://mailinabox.email/guide.html) for detailed, user-fr
 
 For experts, start with a completely fresh (really, I mean it) Ubuntu 26.04 LTS 64-bit machine. On the machine...
 
-Clone the Ubuntu 26.04 branch of this fork:
+Clone this fork:
 
-	$ git clone -b ubuntu-26.04 https://github.com/grafruessel/mailinabox
+	$ git clone https://github.com/grafruessel/mailinabox
 	$ cd mailinabox
 
 Begin the installation.

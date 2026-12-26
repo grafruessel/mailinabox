@@ -25,7 +25,7 @@ Install
 
 Start with a fresh Ubuntu 26.04 server. The official one-line installer doesn't work there.
 
-	$ git clone -b ubuntu-26.04 https://github.com/grafruessel/mailinabox
+	$ git clone https://github.com/grafruessel/mailinabox
 	$ cd mailinabox
 	$ sudo setup/start.sh
 
@@ -34,7 +34,7 @@ Update
 
 Ubuntu's own packages update automatically. Roundcube, Nextcloud, Z-Push and the control panel change only when you update the fork and run setup again. In the folder you cloned:
 
-	$ git fetch origin ubuntu-26.04
+	$ git fetch origin main
 	$ git merge --ff-only FETCH_HEAD
 	$ sudo setup/start.sh
 
