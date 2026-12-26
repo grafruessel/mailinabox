@@ -18,9 +18,14 @@ build again.
 Elastic. Don't edit them: change `../src` and run `../build.sh`. Run it as well
 when the Roundcube version changes.
 
+The icons are Phosphor Icons, placed at the character codes that Elastic uses for
+Font Awesome, so no other stylesheet has to change. `../build-icons.py` has the list
+and builds `fonts/icons-*.woff2` and `../src/_icons.less` from it.
+
 License
 -------
 
 Like Elastic, the skin is under the Creative Commons Attribution-ShareAlike
 License, http://creativecommons.org/licenses/by-sa/3.0/. The Barlow fonts by
 Jeremy Tribby are under the SIL Open Font License, see `fonts/OFL.txt`.
+Phosphor Icons are under the MIT License, see `fonts/PHOSPHOR.txt`.
