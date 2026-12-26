@@ -323,10 +323,27 @@ def scan_mail_log(env):
         print(" ", *sorted(collector["other-services"]), sep='\n│ ')
 
 
+def parse_syslog_date(date):
+    """ Parse a date such as "Oct 22 12:34:56", which has no year """
+
+    # Replaced the dateutil parser for a less clever way of parser that is roughly 4 times faster.
+    # date = dateutil.parser.parse(date)
+
+    # strptime fails on Feb 29 with ValueError: day is out of range for month if correct year is not provided.
+    # See https://bugs.python.org/issue26460
+    date = datetime.datetime.strptime(str(NOW.year) + ' ' + date, '%Y %b %d %H:%M:%S')
+    # if log date in future, step back a year
+    if date > NOW:
+      date = date.replace(year = NOW.year - 1)
+    return date
+
+
 def scan_mail_log_line(line, collector):
     """ Scan a log line and extract interesting data """
 
-    m = re.match(r"(\w+[\s]+\d+ \d+:\d+:\d+) ([\w]+ )?([\w\-/]+)[^:]*: (.*)", line)
+    # Syslog writes ISO 8601 dates since Ubuntu 24.04 and "Oct 22 12:34:56" before that. Dovecot writes
+    # to the same file itself, still with the older format and without a host name.
+    m = re.match(r"(\d{4}-\d\d-\d\dT\S+|\w+\s+\d+ \d+:\d+:\d+) ([\w.\-]+ )?([\w\-/]+)[^:]*: (.*)", line)
 
     if not m:
         return True
@@ -340,15 +357,14 @@ def scan_mail_log_line(line, collector):
     # print("service:", service)
     # print("log:", log)
 
-    # Replaced the dateutil parser for a less clever way of parser that is roughly 4 times faster.
-    # date = dateutil.parser.parse(date)
-
-    # strptime fails on Feb 29 with ValueError: day is out of range for month if correct year is not provided.
-    # See https://bugs.python.org/issue26460
-    date = datetime.datetime.strptime(str(NOW.year) + ' ' + date, '%Y %b %d %H:%M:%S')
-    # if log date in future, step back a year
-    if date > NOW:
-      date = date.replace(year = NOW.year - 1)
+    if date[4] == "-":
+        # Convert to local time without a time zone, like the other dates here.
+        try:
+            date = datetime.datetime.fromisoformat(date).astimezone().replace(tzinfo=None)
+        except ValueError:
+            return True
+    else:
+        date = parse_syslog_date(date)
     #print("date:", date)
 
     # Check if the found date is within the time span we are scanning
@@ -467,7 +483,8 @@ def scan_postfix_smtpd_line(date, log, collector):
 def scan_dovecot_login_line(date, log, collector, protocol_name):
     """ Scan a dovecot login log line and extract interesting data """
 
-    m = re.match(r"Info: Login: user=<(.*?)>, method=PLAIN, rip=(.*?),", log)
+    # Dovecot 2.4 says "Logged in", older versions say "Login".
+    m = re.match(r"Info: (?:Login|Logged in): user=<(.*?)>, method=PLAIN, rip=(.*?),", log)
 
     if m:
         # TODO: CHECK DIT
