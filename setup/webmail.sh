@@ -4,6 +4,7 @@
 
 source setup/functions.sh # load our functions
 source /etc/mailinabox.conf # load global vars
+source tools/hash_cache.sh # load hashes
 
 # ### Installing Roundcube
 
@@ -22,9 +23,9 @@ source /etc/mailinabox.conf # load global vars
 echo "Installing Roundcube (webmail)..."
 apt_install \
 	dbconfig-common \
-	php"${PHP_VER}"-cli php"${PHP_VER}"-sqlite3 php"${PHP_VER}"-intl php"${PHP_VER}"-common php"${PHP_VER}"-curl php"${PHP_VER}"-imap \
+	php"${PHP_VER}"-cli php"${PHP_VER}"-sqlite3 php"${PHP_VER}"-intl php"${PHP_VER}"-common php"${PHP_VER}"-curl \
 	php"${PHP_VER}"-gd php"${PHP_VER}"-pspell php"${PHP_VER}"-mbstring php"${PHP_VER}"-xml libjs-jquery libjs-jquery-mousewheel libmagic1 \
-	sqlite3
+	sqlite3 publicsuffix
 
 # Install Roundcube from source if it is not already present or if it is out of date.
 # Combine the Roundcube version number with the commit hash of plugins to track
@@ -36,12 +37,14 @@ apt_install \
 #   https://github.com/mstilkerich/rcmcarddav/releases
 # The easiest way to get the package hashes is to run this script and get the hash from
 # the error message.
-VERSION=1.6.20
-HASH=15c70410af3071219aae209ba89e2ff1dacb1ab5
+#
+
+VERSION=$(echo "${roundcube_version[-1]}") # always the latest version in the roundcube_version array, located in hash_cache.sh
+HASH=$(echo "${roundcube_hash_sha256[-1]}")
 PERSISTENT_LOGIN_VERSION=bde7b6840c7d91de627ea14e81cf4133cbb3c07a # version 5.3
 HTML5_NOTIFIER_VERSION=68d9ca194212e15b3c7225eb6085dbcf02fd13d7 # version 0.6.4+
-CARDDAV_VERSION=4.4.3
-CARDDAV_HASH=74f8ba7aee33e78beb9de07f7f44b81f6071b644
+CARDDAV_VERSION=$(echo "${carddav_version[-1]}") # always the latest version in the carddav_version array, located in hash_cache.sh
+CARDDAV_HASH=$(echo "${carddav_hash_sha256[-1]}")
 
 UPDATE_KEY=$VERSION:$PERSISTENT_LOGIN_VERSION:$HTML5_NOTIFIER_VERSION:$CARDDAV_VERSION
 
@@ -68,8 +71,8 @@ if [ $needs_update == 1 ]; then
 
 	# install roundcube
 	wget_verify \
-		https://github.com/roundcube/roundcubemail/releases/download/$VERSION/roundcubemail-$VERSION-complete.tar.gz \
-		$HASH \
+		https://github.com/roundcube/roundcubemail/releases/download/${VERSION}/roundcubemail-$VERSION-complete.tar.gz \
+		${HASH} \
 		/tmp/roundcube.tgz
 	tar -C /usr/local/lib --no-same-owner -zxf /tmp/roundcube.tgz
 	rm -rf /usr/local/lib/roundcubemail
@@ -85,7 +88,7 @@ if [ $needs_update == 1 ]; then
 	# download and verify the full release of the carddav plugin
 	wget_verify \
 		https://github.com/mstilkerich/rcmcarddav/releases/download/v${CARDDAV_VERSION}/carddav-v${CARDDAV_VERSION}.tar.gz \
-		$CARDDAV_HASH \
+		${CARDDAV_HASH} \
 		/tmp/carddav.tar.gz
 
 	# unzip and cleanup
@@ -95,6 +98,28 @@ if [ $needs_update == 1 ]; then
 	# record the version we've installed
 	echo $UPDATE_KEY > ${RCM_DIR}/version
 fi
+
+# Install our own skin next to Roundcube's standard skin, which it extends. This runs
+# every time, because an update of Roundcube deletes it and the skin can change alone.
+# Its stylesheets are built from Roundcube's: after raising the Roundcube version,
+# run conf/roundcube-skin/build.sh and commit the result.
+rm -rf ${RCM_DIR}/skins/departures
+cp -r conf/roundcube-skin/departures ${RCM_DIR}/skins/departures
+chmod -R u=rwX,go=rX ${RCM_DIR}/skins/departures
+
+# Install our plugin that gives the skin the first words of each message for the mail list.
+rm -rf ${RCM_PLUGIN_DIR}/message_preview
+cp -r conf/roundcube-skin/message_preview ${RCM_PLUGIN_DIR}/message_preview
+chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/message_preview
+
+# Install our plugin that gives the skin contact photos and logos of senders for the mail list.
+# It keeps the logos in a folder of its own.
+rm -rf ${RCM_PLUGIN_DIR}/sender_pictures
+cp -r conf/roundcube-skin/sender_pictures ${RCM_PLUGIN_DIR}/sender_pictures
+chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/sender_pictures
+mkdir -p /var/cache/roundcube-sender-pictures
+chown www-data:www-data /var/cache/roundcube-sender-pictures
+chmod 700 /var/cache/roundcube-sender-pictures
 
 # ### Configuring Roundcube
 
@@ -135,8 +160,10 @@ cat > $RCM_CONFIG <<EOF;
 \$config['product_name'] = '$PRIMARY_HOSTNAME Webmail';
 \$config['cipher_method'] = 'AES-256-CBC'; # persistent login cookie and potentially other things
 \$config['des_key'] = '$SECRET_KEY'; # 37 characters -> ~256 bits for AES-256, see above
-\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav');
-\$config['skin'] = 'elastic';
+\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview', 'sender_pictures');
+\$config['sender_pictures_server'] = '$PRIMARY_HOSTNAME'; # whose DMARC results to trust
+\$config['sender_pictures_cache'] = '/var/cache/roundcube-sender-pictures';
+\$config['skin'] = 'departures';
 \$config['login_autocomplete'] = 2;
 \$config['login_username_filter'] = 'email';
 \$config['password_charset'] = 'UTF-8';
@@ -155,18 +182,22 @@ cat > ${RCM_PLUGIN_DIR}/carddav/config.inc.php <<EOF;
 /* Do not edit. Written by Mail-in-a-Box. Regenerated on updates. */
 \$prefs['_GLOBAL']['hide_preferences'] = true;
 \$prefs['_GLOBAL']['suppress_version_warning'] = true;
-\$prefs['ownCloud'] = array(
-	 'name'         =>  'ownCloud',
-	 'username'     =>  '%u', // login username
-	 'password'     =>  '%p', // login password
-	 'url'          =>  'https://${PRIMARY_HOSTNAME}/cloud/remote.php/dav/addressbooks/users/%u/contacts/',
-	 'active'       =>  true,
-	 'readonly'     =>  false,
-	 'refresh_time' => '02:00:00',
-	 'fixed'        =>  array('username','password'),
-	 'preemptive_auth' => '1',
-	 'hide'        =>  false,
-);
+\$prefs['Nextcloud'] = [
+	'accountname' =>  'Nextcloud',
+	'name'        =>  'Nextcloud (%N)',
+	'username'    =>  '%u', // login username
+	'password'    =>  '%p', // login password
+	'ssl_noverify' => false,  // to allow our Lets Encrypt Certificate
+	'extra_addressbooks' => [
+		[
+			'url'          =>  'https://${PRIMARY_HOSTNAME}/cloud/remote.php/dav/addressbooks/users/%u/contacts/',
+			'active'       =>  true,
+			'readonly'     =>  false,
+			'refresh_time' => '00:15:00',
+			'fixed'        =>  [ 'username','password' ],
+		],
+	],
+];
 ?>
 EOF
 
@@ -193,12 +224,10 @@ tools/editconf.py ${RCM_PLUGIN_DIR}/password/config.inc.php \
 # so PHP can use doveadm, for the password changing plugin
 usermod -a -G dovecot www-data
 
-# set permissions so that PHP can use users.sqlite
-# could use dovecot instead of www-data, but not sure it matters
+# Let PHP create SQLite's temporary journal file next to users.sqlite, which it needs
+# to change a password. The permissions of users.sqlite itself are set in mail-users.sh.
 chown root:www-data "$STORAGE_ROOT/mail"
 chmod 775 "$STORAGE_ROOT/mail"
-chown root:www-data "$STORAGE_ROOT/mail/users.sqlite"
-chmod 664 "$STORAGE_ROOT/mail/users.sqlite"
 
 # Fix Carddav permissions:
 chown -f -R root:www-data ${RCM_PLUGIN_DIR}/carddav
@@ -220,6 +249,4 @@ sed -i.miabold 's/^[^#]\+.\+PRAGMA journal_mode = WAL.\+$/#&/' \
 # Database should exist, created by migration script
 hide_output sqlite3 "$STORAGE_ROOT/mail/roundcube/roundcube.sqlite" 'PRAGMA journal_mode=WAL;'
 
-# Enable PHP modules.
-phpenmod -v "$PHP_VER" imap
 restart_service php"$PHP_VER"-fpm

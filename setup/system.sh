@@ -104,22 +104,21 @@ if [ ! -f /usr/bin/add-apt-repository ]; then
 fi
 
 # Ensure the universe repository is enabled since some of our packages
-# come from there and minimal Ubuntu installs may have it turned off.
+# come from there and minimal Ubuntu installs may have it turned off
+echo "Enabling universe repository"
 hide_output add-apt-repository -y universe
 
-# Install the duplicity PPA.
-hide_output add-apt-repository -y ppa:duplicity-team/duplicity-release-git
-
-# Stock PHP is now 8.1, but we're transitioning through 8.0 because
-# of Nextcloud.
-hide_output add-apt-repository --y ppa:ondrej/php
+# Everything Mail-in-a-Box needs on Ubuntu 26.04 --- PHP 8.5, Dovecot 2.4 and
+# duplicity 3 included --- comes from Ubuntu itself, so no third-party
+# repositories are added here. (setup/nextcloud_next.sh adds one temporarily
+# needed source of older PHP versions, but only when it has to upgrade the
+# Nextcloud database of an existing box.)
+apt_install lsb-release ca-certificates curl jq
 
 # ### Update Packages
 
 # Update system packages to make sure we have the latest upstream versions
-# of things from Ubuntu, as well as the directory of packages provide by the
-# PPAs so we can install those packages later.
-# --allow-releaseinfo-change is added because ppa:ondrej/php changed its Label.
+# of things from Ubuntu.
 
 echo "Updating system packages..."
 hide_output apt-get update --allow-releaseinfo-change
@@ -137,7 +136,6 @@ apt_get_quiet autoremove
 #
 # * unattended-upgrades: Apt tool to install security updates automatically.
 # * cron: Runs background processes periodically.
-# * ntp: keeps the system time correct
 # * fail2ban: scans log files for repeated failed login attempts and blocks the remote IP at the firewall
 # * netcat-openbsd: `nc` command line networking tool
 # * git: we install some things directly from github
@@ -148,9 +146,9 @@ apt_get_quiet autoremove
 
 echo "Installing system packages..."
 apt_install python3 python3-dev python3-pip python3-setuptools \
-	netcat-openbsd wget curl git sudo coreutils bc file \
+	netcat-openbsd wget git sudo coreutils bc file \
 	pollinate openssh-client unzip \
-	unattended-upgrades cron ntp fail2ban rsyslog
+	unattended-upgrades cron fail2ban rsyslog
 
 # ### Suppress Upgrade Prompts
 # When Ubuntu 20 comes out, we don't want users to be prompted to upgrade,
@@ -242,16 +240,16 @@ dd if=/dev/random of=/dev/urandom bs=1 count=32 2> /dev/null
 
 # This is supposedly sufficient. But because we're not sure if hardware entropy
 # is really any good on virtualized systems, we'll also seed from Ubuntu's
-# pollinate servers:
+# pollinate servers, using the pollinate user:
 
-pollinate  -q -r
+sudo -u pollinate /usr/bin/pollinate -q -r
 
 # Between these two, we really ought to be all set.
 
 # We need an ssh key to store backups via rsync, if it doesn't exist create one
 if [ ! -f /root/.ssh/id_rsa_miab ]; then
 	echo 'Creating SSH key for backup…'
-	ssh-keygen -t rsa -b 2048 -a 100 -f /root/.ssh/id_rsa_miab -N '' -q
+	ssh-keygen -t rsa -b 3072 -a 100 -f /root/.ssh/id_rsa_miab -N '' -q
 fi
 
 # ### Package maintenance

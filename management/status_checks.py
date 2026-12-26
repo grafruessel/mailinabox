@@ -8,7 +8,7 @@ import sys, os, os.path, re, datetime, multiprocessing.pool
 import asyncio
 import dateutil.parser, dateutil.relativedelta, dateutil.tz
 
-import dns.reversename, dns.resolver
+import dns.flags, dns.reversename, dns.resolver
 import idna
 import psutil
 import postfix_mta_sts_resolver.resolver
@@ -562,6 +562,10 @@ def check_dns_zone(domain, env, output, dns_zonefiles):
 
 	if existing_ns.lower() == correct_ns.lower():
 		output.print_ok(f"Nameservers are set correctly at registrar. [{correct_ns}]")
+	elif not custom_secondary_ns and is_external_dns_in_use(domain, existing_ns, env):
+		# The user runs the domain's DNS elsewhere on purpose, so its nameservers are not supposed to be ours.
+		output.print_ok(f"The domain uses External DNS and its mail is directed to this box. [{existing_ns}]")
+		probably_external_dns = True
 	elif ip == correct_ip:
 		# The domain resolves correctly, so maybe the user is using External DNS.
 		output.print_warning(f"""The nameservers set on this domain at your domain name registrar should be {correct_ns}. They are currently {existing_ns}.
@@ -618,6 +622,21 @@ def check_dns_zone(domain, env, output, dns_zonefiles):
 				else:
 					output.print_error(f"""Secondary nameserver {ns} has inconsistent SOA record (primary: {SOARecord} versus secondary: {SOASecondary}).
 					Check that synchronization between secondary and primary DNS servers is properly set-up.""")
+
+def is_external_dns_in_use(domain, existing_ns, env):
+	# Is the domain's DNS deliberately run elsewhere? That is the case if none of its
+	# nameservers is this box, and the zone that they serve directs the domain's mail here.
+	# (A domain whose nameservers were never changed at the registrar has no such MX record.)
+	if existing_ns in {"[Not Set]", "[timeout]"}:
+		return False
+	box_ns = {ns + env['PRIMARY_HOSTNAME'].lower() for ns in ("ns1.", "ns2.")}
+	if box_ns & set(existing_ns.lower().split("; ")):
+		return False
+	mx = query_dns(domain, "MX", nxdomain=None)
+	if mx is None or mx == "[timeout]":
+		return False
+	# As in check_mail_domain, look at the host of the first "priority host" pair.
+	return mx.split("; ")[0].split(" ")[1].lower() == env['PRIMARY_HOSTNAME'].lower()
 
 def check_dns_zone_suggestions(domain, env, output, dns_zonefiles, domains_with_a_records):
 	# Warn if a custom DNS record is preventing this or the automatic www redirect from
@@ -698,6 +717,11 @@ def check_dnssec(domain, env, output, dns_zonefiles, is_checking_primary=False):
 			output.print_warning("""DNSSEC 'DS' record set at registrar is valid but should be updated to ECDSAP256SHA256 and SHA-256 (see below).
 				IMPORTANT: Do not delete existing DNSSEC 'DS' records for this domain until confirmation that the new DNSSEC 'DS' record
 				for this domain is valid.""")
+		elif is_external_dnssec_valid(domain, env):
+			# The domain uses External DNS and its DNS provider signs the zone with its own keys,
+			# so the DS record is not supposed to match ours. Changing it would take the domain offline.
+			output.print_ok(f"DNSSEC is valid for {domain}. The zone is signed by its External DNS provider.")
+			return
 		else:
 			if is_checking_primary:
 				output.print_error(f"""The DNSSEC 'DS' record for {domain} is incorrect. See further details below.""")
@@ -736,6 +760,27 @@ def check_dnssec(domain, env, output, dns_zonefiles, is_checking_primary=False):
 		output.print_line("The DS record is currently set to:")
 		for rr in sorted(ds):
 			output.print_line("Key Tag: {}, Algorithm: {}, Digest Type: {}, Digest: {}".format(*rr))
+
+def is_external_dnssec_valid(domain, env):
+	# Is the domain served by nameservers other than this box, with an intact DNSSEC
+	# chain of trust? The locally running bind server validates DNSSEC: it sets the AD
+	# (authenticated data) flag only if the DS record at the registrar matches the keys that
+	# the public nameservers use, and it returns an error if the chain is broken.
+	resolver = dns.resolver.Resolver()
+	resolver.use_edns(0, dns.flags.DO, 1232)
+	resolver.timeout = 5
+	resolver.lifetime = 5
+	try:
+		nameservers = {str(r).rstrip('.').lower() for r in resolver.resolve(domain + ".", "NS")}
+		dnskey = resolver.resolve(domain + ".", "DNSKEY")
+	except (dns.resolver.NoNameservers, dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.exception.Timeout):
+		return False
+
+	# If this box is one of the nameservers then the DS record must match our keys.
+	if nameservers & {ns + env['PRIMARY_HOSTNAME'].lower() for ns in ("ns1.", "ns2.")}:
+		return False
+
+	return bool(dnskey.response.flags & dns.flags.AD)
 
 def check_mail_domain(domain, env, output):
 	# Check the MX record.

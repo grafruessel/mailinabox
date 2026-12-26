@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: #fff; }
+body::before { content: ""; position: absolute; inset: 0; background: url(images/mark.svg) center / 120px no-repeat; opacity: .16; }
+html.dark-mode body { background: #1e1e1d; }
+</style>
+<script>
+  try {
+    if (document.cookie.indexOf('colorMode=dark') > -1
+      || (document.cookie.indexOf('colorMode=light') === -1 && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      document.documentElement.className += ' dark-mode';
+    }
+  } catch (e) { }
+</script>
+</head>
+<body></body>
+</html>

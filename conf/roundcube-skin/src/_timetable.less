@@ -1,0 +1,476 @@
+// Departures: the mail list and the folders (see departures/timetable.js).
+
+/*** Rows, for all sizes: tile, sender and date, subject, first words ***/
+
+html.timetable .messagelist {
+    tbody tr {
+        align-items: center;
+    }
+
+    tbody td {
+        border-color: transparent;
+    }
+
+    td.selection,
+    td.threads {
+        line-height: 1;
+    }
+
+    td.subject {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        column-gap: .75rem;
+        align-content: center;
+        padding: .65rem .75rem;
+
+        span {
+            line-height: 1.4;
+        }
+
+        span.fromto {
+            grid-area: ~"1 / 2";
+            padding: 0;
+            font-size: 1rem;
+            color: @nb-ink;
+        }
+
+        span.date,
+        span.size {
+            grid-area: ~"1 / 3";
+        }
+
+        span.subject {
+            grid-area: ~"2 / 2 / auto / span 2";
+            padding-right: 1.6rem;
+        }
+
+        span.preview {
+            .overflow-ellipsis();
+            grid-area: ~"3 / 2 / auto / span 2";
+            font-size: .95rem;
+            color: @nb-muted;
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        // Replied and forwarded; the colour of the tile shows what is unread
+        span.msgicon.status {
+            &:not(.replied):not(.forwarded) {
+                display: none;
+            }
+
+            &::before,
+            &::after {
+                height: 1.4em !important;
+                line-height: 1.4 !important;
+            }
+        }
+    }
+
+    span.tile {
+        grid-area: ~"1 / 1 / span 3";
+        flex: none;
+        align-self: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background-color: #55554f;
+        color: #fff;
+        font: 600 1.6rem/40px @nb-cond !important;
+        text-align: center;
+        .nb-split(rgba(0, 0, 0, .35));
+        background-size: 100% 1px;
+
+        // A photo or logo instead of the letter, see ../sender_pictures
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+            background: #fff;
+        }
+    }
+
+    tr.unread span.tile {
+        background-color: @nb-yellow;
+        color: @nb-ink;
+
+        &.picture {
+            box-shadow: 0 0 0 3px @nb-yellow;
+        }
+    }
+
+    tr.selected td.subject span.preview {
+        color: @nb-ink;
+    }
+
+    tr.selected span.tile {
+        background-color: @nb-board;
+        color: #fff !important;
+    }
+}
+
+html.dark-mode.timetable .messagelist {
+    td.subject span.fromto {
+        color: @nb-dark-ink;
+    }
+
+    td.subject span.preview {
+        color: @nb-dark-muted;
+    }
+
+    tr.selected td.subject span {
+        &.fromto,
+        &.preview {
+            color: @nb-ink;
+        }
+    }
+}
+
+.listing-hover-menu {
+    // The message size, to leave more of the row visible
+    span.txt {
+        display: none;
+    }
+
+    a.archive::before {
+        content: @fa-var-archive;
+    }
+
+    a.read::before {
+        .font-icon-regular(@fa-var-envelope-open);
+    }
+
+    a.unread::before {
+        .font-icon-regular(@fa-var-envelope);
+    }
+}
+
+/*** Folders: rounded, without lines ***/
+
+#layout-sidebar .folderlist {
+    padding: .5rem;
+
+    li.mailbox {
+        border: 0;
+
+        & > a {
+            border: 0;
+            border-radius: 8px;
+        }
+
+        &.selected {
+            background-color: transparent;
+
+            & > a {
+                box-shadow: none;
+            }
+        }
+
+        &:not(.selected) > a:hover {
+            background-color: fade(@nb-muted, 14%);
+        }
+    }
+
+    .unreadcount {
+        background: transparent;
+        color: inherit;
+    }
+}
+
+html.dark-mode #layout-sidebar .folderlist {
+    .unreadcount {
+        background: transparent;
+        color: @nb-dark-ink;
+    }
+
+    li.mailbox.selected {
+        background-color: transparent;
+    }
+}
+
+/*** Search: a rounded field ***/
+
+#layout-list .searchbar {
+    flex: none;
+    height: 40px;
+    min-height: 40px;
+    margin: 10px 10px 6px;
+    border: 0;
+    border-radius: 20px;
+    background-color: @nb-surface;
+
+    &:focus-within {
+        box-shadow: 0 0 0 2px @nb-yellow;
+    }
+
+    form::before,
+    a::before {
+        height: 40px;
+        line-height: 40px;
+    }
+}
+
+html.dark-mode #layout-list .searchbar {
+    background-color: @nb-dark-surface;
+}
+
+/*** Page controls: together on the right ***/
+
+#layout > #layout-list > .pagenav {
+    justify-content: flex-end;
+    padding: 0 .75rem !important;
+
+    a {
+        flex: none;
+        width: 2.4rem;
+    }
+
+    .pagenav-text {
+        order: -1;
+        flex: 0 1 auto;
+        margin-right: .75rem;
+        font-size: .95rem;
+    }
+}
+
+/*** Wide screens. Smaller ones keep Elastic's one-column views. ***/
+
+@media screen and (min-width: (@screen-width-medium + 1px)) {
+    html.timetable {
+        // The arrow that brings the full list back
+        #layout-content > .header a.back-list-button {
+            display: block !important; // Elastic's script hides it on wide screens
+            position: absolute;
+            left: .5rem;
+            z-index: 1;
+        }
+
+        // The search is in the bar at the top, between the menu and the icons
+        #layout-list > .searchbar {
+            position: fixed;
+            z-index: 3;
+            top: ((@nb-bar-height - 40px) / 2);
+            left: 40rem;
+            right: 13rem;
+            max-width: 46rem;
+            margin: 0 auto;
+            background-color: @nb-tile;
+
+            input,
+            a,
+            form::before {
+                color: #fff;
+            }
+
+            input::placeholder {
+                color: @nb-board-muted;
+            }
+        }
+
+        // No message open: the list has the whole width
+        &:not(.message-open) {
+            #layout-content {
+                display: none;
+            }
+
+            #layout-sidebar {
+                flex: 0 0 232px;
+            }
+
+            #layout-list {
+                position: relative;
+                flex: 1 1 0 !important;
+                width: auto !important;
+                max-width: none;
+                border-right: 0;
+
+                & > .column-resizer {
+                    display: none;
+                }
+
+                & > .header .toolbar {
+                    margin-right: auto;
+                }
+
+                & > .header .header-title {
+                    visibility: hidden;
+                }
+            }
+
+            #messagelist-content {
+                padding: 0 1rem 1.5rem;
+            }
+
+            .messagelist {
+                tbody tr {
+                    display: flex;
+                    height: 58px;
+                    border-bottom: 1px solid @nb-line;
+                }
+
+                tbody td {
+                    flex: none;
+                    border: 0 !important;
+                }
+
+                td.subject {
+                    display: flex;
+                    flex-wrap: nowrap;
+                    flex: 1;
+                    min-width: 0;
+                    align-items: center;
+                    column-gap: 1rem;
+                    height: 57px;
+                    padding: 0 0 0 .5rem;
+
+                    span.fromto {
+                        order: 1;
+                        flex: 0 0 clamp(9rem, 16vw, 16rem);
+                        font-size: 1.05rem;
+                    }
+
+                    span.subject {
+                        order: 2;
+                        flex: 0 1 auto;
+                        width: auto;
+                        padding: 0;
+                        font: 500 1.35rem/1.4 @nb-cond;
+                    }
+
+                    span.preview {
+                        display: block;
+                        order: 3;
+                        flex: 1 1 0;
+                        min-width: 0;
+                        font-size: 1rem;
+                    }
+
+                    // The status is written out
+                    span.msgicon.status {
+                        display: none;
+                    }
+
+                    &::after {
+                        order: 4;
+                        flex: none;
+                        padding: 2px 10px;
+                        border-radius: 6px;
+                        font: 600 1.05rem/1.35 @nb-cond;
+                        background: @nb-surface;
+                        color: @nb-ink;
+                    }
+
+                    &:has(.status.forwarded)::after {
+                        content: var(--status-forwarded);
+                    }
+
+                    &:has(.status.replied)::after {
+                        content: var(--status-replied);
+                    }
+
+                    span.date,
+                    span.size {
+                        order: 6;
+                        flex: 0 0 6.5rem;
+                        text-align: right;
+                        font: 500 1.15rem/1.4 @nb-cond;
+                        color: @nb-muted;
+                    }
+                }
+
+                tr.unread td.subject {
+                    span.fromto,
+                    span.subject {
+                        font-weight: 600;
+                    }
+
+                    &::after {
+                        content: var(--status-unread);
+                        background: @nb-red;
+                        color: #fff;
+                    }
+                }
+
+                // Flag and paper clip
+                td.flags {
+                    position: static;
+                    display: flex;
+                    flex-direction: row-reverse;
+                    align-items: center;
+                    width: 4.6rem;
+                    height: 57px;
+
+                    .flag {
+                        visibility: visible;
+                    }
+
+                    & > span {
+                        width: 1.9rem;
+                        height: auto;
+                        line-height: 1;
+                        text-align: center;
+                    }
+                }
+
+                // The buttons of the row take the place of the date
+                tbody tr:hover {
+                    td {
+                        background-color: @nb-surface;
+                    }
+
+                    td.subject span.date,
+                    td.subject span.size,
+                    td.flags * {
+                        visibility: hidden !important;
+                    }
+                }
+            }
+
+            .listing-hover-menu {
+                right: 1.25rem;
+                border: 0;
+                background: transparent;
+
+                a {
+                    border-radius: 8px;
+                }
+            }
+        }
+
+        // A message is open: compact list beside it
+        &.message-open #layout-list {
+            min-width: 340px;
+        }
+    }
+
+    html.dark-mode.timetable:not(.message-open) .messagelist {
+        tbody tr {
+            border-bottom-color: #353533;
+        }
+
+        tbody tr:hover td {
+            background-color: @nb-dark-surface;
+        }
+
+        td.subject {
+            span.date,
+            span.size {
+                color: @nb-dark-muted;
+            }
+
+            &::after {
+                background: #3d3d3b;
+                color: @nb-dark-ink;
+            }
+        }
+
+        tr.unread td.subject::after {
+            background: @nb-red;
+            color: #fff;
+        }
+    }
+}

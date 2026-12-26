@@ -72,6 +72,8 @@ The following services are protected: SSH, IMAP (dovecot), SMTP submission (post
 
 Some other services running on the box may be missing fail2ban filters.
 
+Besides bursts of failed logins, `fail2ban` also blocks slow guessing: after 50 wrong passwords from one address within a day, that address is blocked for an hour. If it goes on, the next blocks come after fewer wrong passwords (25, then 17, and so on) and last twice as long each time, up to a day. This is counted separately for mail programs (IMAP, POP, SMTP submission and ManageSieve together), webmail, the control panel, and ActiveSync. ([source](conf/fail2ban/jails.conf))
+
 Outbound Mail
 -------------
 

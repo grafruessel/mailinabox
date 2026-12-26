@@ -1,0 +1,14 @@
+{
+	"name": "Departures",
+	"author": "Nikolai Graf-Rüssel, based on Elastic by Aleksander Machniak",
+	"license": "Creative Commons Attribution-ShareAlike",
+	"license-url": "http://creativecommons.org/licenses/by-sa/3.0/",
+	"extends": "elastic",
+	"config": {
+		"skin_logo": "/images/logo.svg"
+	},
+	"meta": {
+		"theme-color": "#141414",
+		"msapplication-navbutton-color": "#141414"
+	}
+}
