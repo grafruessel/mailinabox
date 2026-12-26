@@ -16,6 +16,9 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * Webmail has its own skin, Departures, in the look of nikolai.blog. Roundcube's standard skin Elastic can still be chosen in webmail under Settings, Preferences, User Interface. Its mail list shows the first words of each message, which a small Roundcube plugin asks Dovecot for.
 * Incoming mail connections (ports 25, 465 and 587) no longer accept SHA-1 or SHA-224 signatures in the TLS 1.2 key exchange.
 * The box emails the administrator after a day on which a mail server or mail app could not connect because it only supports SHA-1 or SHA-224 signatures.
+* The database with the password hashes and two-factor secrets can only be read by the programs that use it, not by every user and program on the box.
+* fail2ban also blocks slow password guessing: 50 wrong passwords from one address within a day, for mail programs, webmail, the control panel and ActiveSync. ActiveSync had no protection before.
+* Sending an X-Forwarded-For header no longer gets around the block on repeated failed webmail logins, and can no longer get someone else's address blocked.
 * The weekly usage report counts sent and received mail and mailbox logins again. It couldn't read the log format of Ubuntu 26.04 and Dovecot 2.4.
 * No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
 * Install it by cloning the `ubuntu-26.04` branch, as the README describes. The upstream one-line installer (setup/bootstrap.sh) doesn't know Ubuntu 26.04.
