@@ -21,7 +21,7 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * Sending an X-Forwarded-For header no longer gets around the block on repeated failed webmail logins, and can no longer get someone else's address blocked.
 * The weekly usage report counts sent and received mail and mailbox logins again. It couldn't read the log format of Ubuntu 26.04 and Dovecot 2.4.
 * No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
-* Install it by cloning the `ubuntu-26.04` branch, as the README describes. The upstream one-line installer (setup/bootstrap.sh) doesn't know Ubuntu 26.04.
+* Install it by cloning this fork, as the README describes. The upstream one-line installer (setup/bootstrap.sh) doesn't know Ubuntu 26.04.
 
 Version 78 (October 22, 2026)
 -----------------------------
