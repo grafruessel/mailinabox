@@ -10,7 +10,7 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * SpamAssassin's daily rule updates are turned on.
 * fail2ban again blocks repeated failed IMAP, POP and ManageSieve logins, and failed CardDAV/CalDAV logins.
 * No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
-* setup/bootstrap.sh recognizes Ubuntu 26.04.
+* Install it by cloning the `ubuntu-26.04` branch, as the README describes. The upstream one-line installer (setup/bootstrap.sh) doesn't know Ubuntu 26.04.
 
 Version 78 (October 22, 2026)
 -----------------------------
