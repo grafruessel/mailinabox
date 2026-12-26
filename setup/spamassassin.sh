@@ -22,9 +22,12 @@ source setup/functions.sh # load our functions
 echo "Installing SpamAssassin..."
 apt_install spampd razor pyzor libmail-dkim-perl
 
-# Allow spamassassin to download new rules.
-tools/editconf.py /etc/default/spamd \
-	CRON=1
+# Allow spamassassin to download new rules. On Ubuntu 26.04 this is a systemd timer
+# that is off by default (the CRON setting in /etc/default is gone).
+hide_output systemctl enable --now spamassassin-maintenance.timer
+
+# We use spampd, not SpamAssassin's own daemon, which would only take up memory.
+hide_output systemctl disable --now spamd.service
 
 # Configure pyzor, which is a client to a live database of hashes of
 # spam emails. Set the pyzor configuration directory to something sane.
@@ -46,7 +49,7 @@ echo "public.pyzor.org:24441" > /etc/spamassassin/pyzor/servers
 # * Increase the maximum message size of scanned messages from the default of 64KB to 500KB, which
 #   is Spamassassin (spamc)'s own default. Specified in KBytes.
 # * Disable localmode so Pyzor, DKIM and DNS checks can be used.
-tools/editconf.py /etc/spampd.cfg \
+tools/editconf.py /etc/spampd.cfg -s \
 	maxsize=2000 \
 	local-only=0
 

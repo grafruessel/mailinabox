@@ -6,8 +6,10 @@
 ************************************************/
 
 define('IMAP_SERVER', '127.0.0.1');
-define('IMAP_PORT', 993);
-define('IMAP_OPTIONS', '/ssl/norsh/novalidate-cert');
+// Z-Push's own IMAP client ignores /novalidate-cert, and the box's certificate isn't
+// valid for 127.0.0.1, so use the plain port that Dovecot opens on the loopback interface only.
+define('IMAP_PORT', 143);
+define('IMAP_OPTIONS', '/norsh/notls');
 define('IMAP_DEFAULTFROM', 'sql');
 
 define('SYSTEM_MIME_TYPES_MAPPING', '/etc/mime.types');

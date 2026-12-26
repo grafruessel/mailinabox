@@ -1,6 +1,17 @@
 CHANGELOG
 =========
 
+Version 78 for Ubuntu 26.04 (unofficial fork)
+---------------------------------------------
+
+This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerged upstream pull request #2603 by David Blythe and contributors, which moves the box to PHP 8.5, Dovecot 2.4, Nextcloud 35, Roundcube 1.7 and Z-Push 2.8. On top of that pull request:
+
+* Per-user mail quotas, personal mail filters, learning from mail moved in and out of Spam, and ActiveSync logins work with the new versions.
+* SpamAssassin's daily rule updates are turned on.
+* fail2ban again blocks repeated failed IMAP, POP and ManageSieve logins, and failed CardDAV/CalDAV logins.
+* No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
+* setup/bootstrap.sh recognizes Ubuntu 26.04.
+
 Version 78 (October 22, 2026)
 -----------------------------
 

@@ -130,6 +130,30 @@ InstallNextcloud() {
     fi
 }
 
+# Nextcloud can't skip major versions, and older versions don't run on the PHP
+# that Ubuntu ships. Only when an existing box needs such an upgrade do we add
+# packages.sury.org, which carries the older PHP versions.
+EnableLegacyPHPRepository() {
+
+    if [ -f /etc/apt/sources.list.d/php.list ]; then return; fi
+
+    echo "---------- enabling packages.sury.org for older php versions"
+
+    hide_output curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+    hide_output dpkg -i /tmp/debsuryorg-archive-keyring.deb
+    rm -f /tmp/debsuryorg-archive-keyring.deb
+
+    # Keep using Ubuntu's own packages for the PHP version that the box runs on.
+    cat > /etc/apt/preferences.d/php.pref << EOF
+Package: php${PHP_VER}*
+Pin: origin packages.sury.org
+Pin-Priority: -1
+EOF
+
+    echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list
+    hide_output apt-get update
+}
+
 UpgradeDatabase() {
 
     # * Nextcloud occ upgrades don't need as many php modules
@@ -146,6 +170,8 @@ UpgradeDatabase() {
     echo "---------- installed: $PHP_PACKAGE"
 
     if [ ! "$PHP_PACKAGE" == php"${nextcloud_php_version[$CURRENT_NEXTCLOUD_INDEX]}"-cli ]; then
+
+        EnableLegacyPHPRepository
 
         echo "---------- installing compatible php modules"
 
@@ -197,7 +223,7 @@ RepairDatabase() {
     echo "----- upgrade failed"
 
     # Check if we are allowed to make another repair attempt
-    if [ "REPAIR_LIMIT" -gt 0 ]; then
+    if [ "$REPAIR_LIMIT" -gt 0 ]; then
 
         # Check to see if we are still in Maintenance Mode
         # Place db into Maintenance Mode for the repair

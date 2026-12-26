@@ -108,44 +108,17 @@ fi
 echo "Enabling universe repository"
 hide_output add-apt-repository -y universe
 
-# Install the duplicity PPA.
-echo "Enabling duplicity repository"
-hide_output add-apt-repository -y ppa:duplicity-team/duplicity-release-git
+# Everything Mail-in-a-Box needs on Ubuntu 26.04 --- PHP 8.5, Dovecot 2.4 and
+# duplicity 3 included --- comes from Ubuntu itself, so no third-party
+# repositories are added here. (setup/nextcloud_next.sh adds one temporarily
+# needed source of older PHP versions, but only when it has to upgrade the
+# Nextcloud database of an existing box.)
+apt_install lsb-release ca-certificates curl jq
 
-# Stock PHP is now 8.5 (and we use the shipped version via Ubuntu)
-# These are for used for Nextcloud database upgrades
-echo "Enabling sury php repository"
-hide_output apt-get update --allow-releaseinfo-change
-apt_install lsb-release ca-certificates curl
-hide_output curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
-hide_output dpkg -i /tmp/debsuryorg-archive-keyring.deb
-hide_output sh -c 'echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list'
-
-# To have MiaB use Ubuntu's php8.5, and use sury for older php versions
-# (used for Nextcloud database migrations), pin the sury packages for php8.5* to a lower priority
-cat > /etc/apt/preferences.d/php.pref << "EOF";
-Package: php8.5*
-Pin: release o=deb.sury.org,a=resolute,n=resolute,c=main,b=amd64
-Pin-Priority: 10
-EOF
-
-# Code for dovecot 2.4.5 repository change
-# * Provisioned here for ease of testing
-# * Migration pushed to future update
-#
-# echo "Enabling dovecot repository"
-# hide_output curl https://repo.dovecot.org/DOVECOT-REPO-GPG-2.4 | gpg --dearmor -o /usr/share/keyrings/dovecot.gpg
-# cat > /etc/apt/sources.list.d/dovecot.sources <<EOF;
-# Types: deb
-# URIs: https://repo.dovecot.org/ce-2.4-latest/ubuntu/resolute
-# Suites: resolute
-# Components: main
-# Signed-By: /usr/share/keyrings/dovecot.gpg
-# EOF
+# ### Update Packages
 
 # Update system packages to make sure we have the latest upstream versions
-# of things from Ubuntu, as well as the directory of packages provide by the
-# PPAs so we can install those packages later.
+# of things from Ubuntu.
 
 echo "Updating system packages..."
 hide_output apt-get update --allow-releaseinfo-change

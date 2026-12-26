@@ -16,6 +16,11 @@ source setup/preflight.sh
 
 if ! locale -a | grep en_US.utf8 > /dev/null; then
     # Generate locale if not exists
+    if [ ! -x /usr/sbin/locale-gen ]; then
+        # Minimal images don't have it.
+        hide_output apt-get update
+        apt_install locales
+    fi
     hide_output locale-gen en_US.UTF-8
 fi
 
