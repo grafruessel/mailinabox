@@ -3,11 +3,25 @@
 # the rest of the system setup so we may not yet have things installed.
 apt_get_quiet install bind9-host sed netcat-openbsd
 
+# Look up a name in a Spamhaus list. Only answers that start with the given prefix are
+# listings. Spamhaus also answers with 127.255.255.x when it refuses the query, for
+# example because it came through a public DNS resolver, and that says nothing about
+# whether the name is listed.
+# See https://www.spamhaus.org/news/article/807/using-our-public-mirrors-check-your-return-codes-now.
+function spamhaus_listed {
+	local answer
+	answer=$(host -t A "$1" || true)
+	if [[ "$answer" == *"has address 127.255.255."* ]]; then
+		echo "Spamhaus refused to answer for $1, so it was not checked."
+	fi
+	[[ "$answer" == *"has address $2"* ]]
+}
+
 # Stop if the PRIMARY_HOSTNAME is listed in the Spamhaus Domain Block List.
 # The user might have chosen a name that was previously in use by a spammer
 # and will not be able to reliably send mail. Do this after any automatic
 # choices made above.
-if host "$PRIMARY_HOSTNAME.dbl.spamhaus.org" > /dev/null; then
+if spamhaus_listed "$PRIMARY_HOSTNAME.dbl.spamhaus.org" 127.0.1.; then
 	echo
 	echo "The hostname you chose '$PRIMARY_HOSTNAME' is listed in the"
 	echo "Spamhaus Domain Block List. See http://www.spamhaus.org/dbl/"
@@ -24,7 +38,7 @@ fi
 # by a spammer, or the user may be deploying on a residential network. We
 # will not be able to reliably send mail in these cases.
 REVERSED_IPV4=$(echo "$PUBLIC_IP" | sed "s/\([0-9]*\).\([0-9]*\).\([0-9]*\).\([0-9]*\)/\4.\3.\2.\1/")
-if host "$REVERSED_IPV4.zen.spamhaus.org" > /dev/null; then
+if spamhaus_listed "$REVERSED_IPV4.zen.spamhaus.org" 127.0.0.; then
 	echo
 	echo "The IP address $PUBLIC_IP is listed in the Spamhaus Block List."
 	echo "See http://www.spamhaus.org/query/ip/$PUBLIC_IP."
