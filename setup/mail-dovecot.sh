@@ -58,6 +58,10 @@ tools/editconf.py /etc/dovecot/conf.d/10-master.conf \
 	default_vsz_limit="$(($(free -tm  | tail -1 | awk '{print $2}') / 3))M" \
 	log_path=/var/log/mail.log
 
+# Log every rejected password with the client's address, for fail2ban (the passwords
+# themselves are not logged).
+tools/editconf.py /etc/dovecot/conf.d/10-logging.conf auth_verbose=yes
+
 # The inotify `max_user_instances` default is 128, which constrains
 # the total number of watched (IMAP IDLE push) folders by open connections.
 # See http://www.dovecot.org/pipermail/dovecot/2013-March/088834.html.
