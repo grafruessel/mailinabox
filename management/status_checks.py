@@ -562,6 +562,10 @@ def check_dns_zone(domain, env, output, dns_zonefiles):
 
 	if existing_ns.lower() == correct_ns.lower():
 		output.print_ok(f"Nameservers are set correctly at registrar. [{correct_ns}]")
+	elif not custom_secondary_ns and is_external_dns_in_use(domain, existing_ns, env):
+		# The user runs the domain's DNS elsewhere on purpose, so its nameservers are not supposed to be ours.
+		output.print_ok(f"The domain uses External DNS and its mail is directed to this box. [{existing_ns}]")
+		probably_external_dns = True
 	elif ip == correct_ip:
 		# The domain resolves correctly, so maybe the user is using External DNS.
 		output.print_warning(f"""The nameservers set on this domain at your domain name registrar should be {correct_ns}. They are currently {existing_ns}.
@@ -618,6 +622,21 @@ def check_dns_zone(domain, env, output, dns_zonefiles):
 				else:
 					output.print_error(f"""Secondary nameserver {ns} has inconsistent SOA record (primary: {SOARecord} versus secondary: {SOASecondary}).
 					Check that synchronization between secondary and primary DNS servers is properly set-up.""")
+
+def is_external_dns_in_use(domain, existing_ns, env):
+	# Is the domain's DNS deliberately run elsewhere? That is the case if none of its
+	# nameservers is this box, and the zone that they serve directs the domain's mail here.
+	# (A domain whose nameservers were never changed at the registrar has no such MX record.)
+	if existing_ns in {"[Not Set]", "[timeout]"}:
+		return False
+	box_ns = {ns + env['PRIMARY_HOSTNAME'].lower() for ns in ("ns1.", "ns2.")}
+	if box_ns & set(existing_ns.lower().split("; ")):
+		return False
+	mx = query_dns(domain, "MX", nxdomain=None)
+	if mx is None or mx == "[timeout]":
+		return False
+	# As in check_mail_domain, look at the host of the first "priority host" pair.
+	return mx.split("; ")[0].split(" ")[1].lower() == env['PRIMARY_HOSTNAME'].lower()
 
 def check_dns_zone_suggestions(domain, env, output, dns_zonefiles, domains_with_a_records):
 	# Warn if a custom DNS record is preventing this or the automatic www redirect from
