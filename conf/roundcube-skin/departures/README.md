@@ -8,12 +8,22 @@ It extends Roundcube's standard skin "Elastic" by Aleksander Machniak and the
 Roundcube team. All templates except the login page and the page layout are
 read from the installed Elastic, and so are all scripts except `timetable.js`.
 
-Each row of the mail list has a tile with the sender's first letter, yellow while the
-message is unread, and the first words of the message. The words come from the plugin
+The main menu is a bar across the top. In the mail list on wide screens it also holds
+the search. On phones it opens from the menu button.
+
+Each row of the mail list has a tile with the sender's picture or first letter, yellow
+while the message is unread, and the first words of the message. The words come from the plugin
 `../message_preview`, which asks Dovecot for them. Without it the list works, but has no
 such text. On screens from 1025 pixels wide the list is full width. Opening a message
 moves it to the side; the back arrow or Escape brings it back. `timetable.js` and
 `../src/_timetable.less` do this.
+
+The pictures come from the plugin `../sender_pictures`: the photo from the user's address
+books, else the logo that the sender's domain publishes for mail (BIMI) or its website's
+icon. The server fetches logos and keeps them for 30 days, so the browser contacts no
+sender. It looks only for the registered domain, only if the message passed DMARC here,
+and not in the spam folder. A logo doesn't prove that a sender is honest: anyone can put
+any logo on a domain of their own.
 
 The icons are Phosphor Icons, placed at the character codes that Elastic uses for
 Font Awesome, so no other stylesheet has to change. `../build-icons.py` has the list

@@ -25,7 +25,7 @@ apt_install \
 	dbconfig-common \
 	php"${PHP_VER}"-cli php"${PHP_VER}"-sqlite3 php"${PHP_VER}"-intl php"${PHP_VER}"-common php"${PHP_VER}"-curl \
 	php"${PHP_VER}"-gd php"${PHP_VER}"-pspell php"${PHP_VER}"-mbstring php"${PHP_VER}"-xml libjs-jquery libjs-jquery-mousewheel libmagic1 \
-	sqlite3
+	sqlite3 publicsuffix
 
 # Install Roundcube from source if it is not already present or if it is out of date.
 # Combine the Roundcube version number with the commit hash of plugins to track
@@ -112,6 +112,15 @@ rm -rf ${RCM_PLUGIN_DIR}/message_preview
 cp -r conf/roundcube-skin/message_preview ${RCM_PLUGIN_DIR}/message_preview
 chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/message_preview
 
+# Install our plugin that gives the skin contact photos and logos of senders for the mail list.
+# It keeps the logos in a folder of its own.
+rm -rf ${RCM_PLUGIN_DIR}/sender_pictures
+cp -r conf/roundcube-skin/sender_pictures ${RCM_PLUGIN_DIR}/sender_pictures
+chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/sender_pictures
+mkdir -p /var/cache/roundcube-sender-pictures
+chown www-data:www-data /var/cache/roundcube-sender-pictures
+chmod 700 /var/cache/roundcube-sender-pictures
+
 # ### Configuring Roundcube
 
 # Generate a secret key of PHP-string-safe characters appropriate
@@ -151,7 +160,9 @@ cat > $RCM_CONFIG <<EOF;
 \$config['product_name'] = '$PRIMARY_HOSTNAME Webmail';
 \$config['cipher_method'] = 'AES-256-CBC'; # persistent login cookie and potentially other things
 \$config['des_key'] = '$SECRET_KEY'; # 37 characters -> ~256 bits for AES-256, see above
-\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview');
+\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview', 'sender_pictures');
+\$config['sender_pictures_server'] = '$PRIMARY_HOSTNAME'; # whose DMARC results to trust
+\$config['sender_pictures_cache'] = '/var/cache/roundcube-sender-pictures';
 \$config['skin'] = 'departures';
 \$config['login_autocomplete'] = 2;
 \$config['login_username_filter'] = 'email';

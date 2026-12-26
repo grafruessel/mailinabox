@@ -82,11 +82,25 @@ html.timetable .messagelist {
         text-align: center;
         .nb-split(rgba(0, 0, 0, .35));
         background-size: 100% 1px;
+
+        // A photo or logo instead of the letter, see ../sender_pictures
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+            background: #fff;
+        }
     }
 
     tr.unread span.tile {
         background-color: @nb-yellow;
         color: @nb-ink;
+
+        &.picture {
+            box-shadow: 0 0 0 3px @nb-yellow;
+        }
     }
 
     tr.selected td.subject span.preview {
@@ -235,6 +249,28 @@ html.dark-mode #layout-list .searchbar {
             z-index: 1;
         }
 
+        // The search is in the bar at the top, between the menu and the icons
+        #layout-list > .searchbar {
+            position: fixed;
+            z-index: 3;
+            top: ((@nb-bar-height - 40px) / 2);
+            left: 40rem;
+            right: 13rem;
+            max-width: 46rem;
+            margin: 0 auto;
+            background-color: @nb-tile;
+
+            input,
+            a,
+            form::before {
+                color: #fff;
+            }
+
+            input::placeholder {
+                color: @nb-board-muted;
+            }
+        }
+
         // No message open: the list has the whole width
         &:not(.message-open) {
             #layout-content {
@@ -261,17 +297,7 @@ html.dark-mode #layout-list .searchbar {
                 }
 
                 & > .header .header-title {
-                    visibility: hidden; // the search is there
-                }
-
-                // The search moves up into the empty middle of the header
-                & > .searchbar {
-                    position: absolute;
-                    top: 0;
-                    left: 20rem;
-                    right: 8rem;
-                    max-width: 46rem;
-                    margin: 10px 0;
+                    visibility: hidden;
                 }
             }
 
