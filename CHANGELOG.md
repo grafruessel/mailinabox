@@ -11,6 +11,7 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * fail2ban again blocks repeated failed IMAP, POP and ManageSieve logins, and failed CardDAV/CalDAV logins.
 * The status checks accept a DNSSEC DS record that belongs to an external DNS provider, as long as the domain validates.
 * The status checks accept external nameservers for a domain whose MX record points to the box.
+* The control panel uses version 51.0.1 of the Python cryptography library instead of 37.0.2, which has known vulnerabilities. A private key file that the library can't read no longer stops the certificate functions.
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 * Webmail has its own skin, Departures, in the look of nikolai.blog. Roundcube's standard skin Elastic can still be chosen in webmail under Settings, Preferences, User Interface.
 * No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
