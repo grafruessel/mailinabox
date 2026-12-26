@@ -11,7 +11,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 cp -r "$elastic" "$tmp/elastic"
-cp src/_variables.less src/_styles.less "$tmp/elastic/styles/"
+cp src/*.less "$tmp/elastic/styles/"
 
 for name in styles print embed; do
 	npx --yes --package=less@4.6.0 lessc "$tmp/elastic/styles/$name.less" "$tmp/$name.css"
@@ -22,6 +22,8 @@ for name in styles print embed; do
 done
 
 # Roundcube resolves the stylesheet next to the template that links it, so the
-# skin needs its own copy of the layout template.
+# skin needs its own copy of the layout template. It also loads our script.
 mkdir -p departures/templates/includes
-cp "$elastic/templates/includes/layout.html" departures/templates/includes/layout.html
+sed 's#^</head>#\t<roundcube:if condition="env:task == '"'mail'"' \&\& !env:framed" />\n\t\t<script src="/timetable.js"></script>\n\t<roundcube:endif />\n</head>#' \
+	"$elastic/templates/includes/layout.html" > departures/templates/includes/layout.html
+grep -q timetable.js departures/templates/includes/layout.html
