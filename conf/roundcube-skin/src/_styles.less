@@ -294,6 +294,126 @@ a.toolbar-button {
     }
 }
 
+/*** Wide windows: a slim second row, with names beside the icons where they fit ***/
+
+@media screen and (min-width: (@screen-width-medium + 1px)) {
+    #layout > div > .header {
+        height: @nb-row-height;
+        min-height: @nb-row-height;
+        line-height: @nb-row-height;
+        border-bottom: 1px solid @nb-line;
+        container-type: inline-size;
+    }
+
+    #layout > #layout-sidebar > .header .header-title {
+        margin: 0 !important; // Elastic's script centres it
+        padding: 0 .75rem 0 .9rem;
+        font-size: 1.2rem;
+        text-align: left;
+    }
+
+    #layout > div > .header .toolbar {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        gap: 2px;
+
+        li {
+            display: flex;
+            align-items: center;
+            height: auto;
+            border: 0 !important;
+        }
+    }
+
+    #layout > div > .header .toolbar a,
+    #layout > div > .header a.toolbar-button {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        height: 36px;
+        margin: 0;
+        padding: 0 .6rem;
+        border-radius: 8px;
+        line-height: 1;
+
+        &::before {
+            height: auto !important;
+            font-size: 1.25rem;
+            line-height: 1.25;
+        }
+
+        &:hover:not(.disabled) {
+            background-color: @nb-surface;
+        }
+
+        span.inner {
+            display: block;
+            padding: 0;
+            font-size: 1.1rem;
+            line-height: 1;
+            overflow: visible;
+        }
+    }
+
+    #layout > div > .header a.toolbar-button {
+        align-self: center;
+    }
+
+    #layout > div > .header .dropbutton {
+        display: flex;
+        border-radius: 8px;
+
+        a.dropdown {
+            padding: 0 .3rem;
+
+            &::before {
+                font-size: .9rem;
+            }
+
+            span.inner {
+                display: none;
+            }
+        }
+    }
+
+    // Too narrow for the names: they stay for screen readers and as tooltips
+    .nb-name-hidden() {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    @container (max-width: 860px) {
+        #layout > #layout-content > .header .toolbar a:not(.reply):not(.reply-all):not(.forward):not(.create) span.inner {
+            .nb-name-hidden();
+        }
+    }
+
+    @container (max-width: 480px) {
+        #layout > div > .header .toolbar a:not(#nb) span.inner,
+        #layout > div > .header a.toolbar-button span.inner {
+            .nb-name-hidden();
+        }
+    }
+
+    html.dark-mode {
+        #layout > div > .header {
+            border-bottom-color: @nb-dark-line;
+        }
+
+        #layout > div > .header .toolbar a:hover:not(.disabled),
+        #layout > div > .header a.toolbar-button:hover:not(.disabled) {
+            background-color: @nb-dark-surface;
+        }
+    }
+}
+
 /*** Lists ***/
 
 .folderlist li.mailbox {
@@ -680,8 +800,10 @@ html.dark-mode {
         color: @nb-dark-ink;
     }
 
-    #layout > div > .header {
-        border-bottom-color: @nb-dark-ink;
+    @media screen and (max-width: @screen-width-medium) {
+        #layout > div > .header {
+            border-bottom-color: @nb-dark-ink;
+        }
     }
 
     #layout-menu {

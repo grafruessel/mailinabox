@@ -8,7 +8,8 @@ It extends Roundcube's standard skin "Elastic" by Aleksander Machniak and the
 Roundcube team. All templates except the login page and the page layout are
 read from the installed Elastic, and so are all scripts except `timetable.js`.
 
-The main menu is a bar across the top. On phones it opens from the menu button.
+The main menu is a bar across the top. In the mail list on wide screens it also holds
+the search. On phones it opens from the menu button.
 
 Each row of the mail list has a tile with the sender's picture or first letter, yellow
 while the message is unread, and the first words of the message. The words come from the plugin
