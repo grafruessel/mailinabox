@@ -1,0 +1,497 @@
+// Departures: phones (see departures/phone.js).
+
+@nb-tabs-height: 58px;
+
+#phone-tabs,
+.phone-actions,
+.close-compose,
+#layout .content-frame-navigation .buttons a.attach {
+    display: none;
+}
+
+// Without this, Safari on the iPhone zooms in when a field gets the focus
+html.touch {
+    input:not([type=checkbox]):not([type=radio]),
+    select,
+    textarea,
+    .recipient-input input,
+    #composebody {
+        font-size: 16px !important;
+    }
+}
+
+@media screen and (max-width: @screen-width-xs) {
+    // An icon above its name
+    .nb-tab() {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        max-width: none;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        text-decoration: none;
+
+        &::before {
+            float: none;
+            width: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+            font-family: Icons;
+            font-weight: 400;
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        span.inner {
+            display: block;
+            max-width: 100%;
+            padding: 0;
+            font: 600 .95rem/1 @nb-cond;
+            .overflow-ellipsis();
+            white-space: nowrap;
+        }
+    }
+
+    /*** Main sections at the bottom ***/
+
+    body:not(.action-compose) #layout:has(> #phone-tabs):has(> #layout-content.hidden) {
+        padding-bottom: @nb-tabs-height;
+
+        #phone-tabs {
+            display: flex;
+        }
+    }
+
+    #phone-tabs {
+        position: fixed;
+        z-index: 10;
+        inset: auto 0 0;
+        height: @nb-tabs-height;
+        background: @nb-board;
+
+        a {
+            .nb-tab();
+            color: @nb-board-muted;
+        }
+
+        a.selected {
+            color: #fff;
+
+            &::before {
+                font-family: "Icons Filled", Icons;
+                font-weight: 900;
+                color: @nb-yellow;
+            }
+        }
+
+        a.mail::before { content: @fa-var-envelope; }
+        a.contacts::before { content: @fa-var-users; }
+        a.settings::before { content: @fa-var-cog; }
+        a.more::before { content: @fa-var-bars; }
+
+        a:focus-visible {
+            outline-color: #fff !important;
+        }
+    }
+
+    /*** Header: the title at the left, like a heading ***/
+
+    #layout > div > .header {
+        height: 56px;
+        min-height: 56px;
+        line-height: 56px;
+        padding: 0 .5rem;
+        border-bottom: 0;
+
+        a.task-menu-button {
+            display: none;
+        }
+
+        .header-title {
+            margin: 0 !important;
+            padding: 0 .5rem !important;
+            font: 600 1.75rem/56px @nb-cond;
+            text-align: left;
+        }
+
+        a.button::before {
+            height: 56px;
+            line-height: 56px;
+        }
+    }
+
+    #layout > #layout-sidebar > .header .username {
+        font-size: 1.4rem;
+    }
+
+    #layout-list > .header .opens-folders {
+        flex: 0 1 auto;
+        margin-right: auto !important;
+
+        &::after {
+            content: @fa-var-angle-down;
+            margin-left: .4rem;
+            font: 400 1.1rem/1 Icons;
+        }
+    }
+
+    /*** Lists ***/
+
+    #layout-list > .searchbar {
+        height: 44px;
+        min-height: 44px;
+        margin: 0 1rem 8px;
+        border-radius: 22px;
+
+        form::before,
+        a::before {
+            height: 44px;
+            line-height: 44px;
+        }
+    }
+
+    html.timetable .messagelist {
+        td.subject {
+            grid-template-columns: 46px minmax(0, 1fr) auto;
+            column-gap: .9rem;
+            padding: .8rem 1rem;
+
+            span.fromto,
+            span.subject {
+                font-size: 1.1rem;
+            }
+
+            span.preview {
+                font-size: 1rem;
+            }
+        }
+
+        span.tile {
+            width: 46px;
+            height: 46px;
+            line-height: 46px !important;
+            border-radius: 10px;
+        }
+
+        tr.unread td.subject span.date {
+            color: @nb-ink;
+            font-weight: 600;
+        }
+    }
+
+    html.dark-mode.timetable .messagelist tr.unread:not(.selected) td.subject {
+        span.date {
+            color: @nb-yellow;
+        }
+
+        span.fromto {
+            color: #fff;
+        }
+    }
+
+    #layout-sidebar .listing li a,
+    #layout-list .listing:not(.messagelist) td {
+        font-size: 1.2rem;
+    }
+
+    html.one-page #layout > #layout-list > .pagenav {
+        display: none;
+    }
+
+    // The last row can scroll above the round button
+    #messagelist-content,
+    #layout-list > .scroller {
+        padding-bottom: 88px;
+    }
+
+    .floating-action-buttons {
+        html.one-page & {
+            bottom: 0 !important;
+        }
+
+        a.button {
+            width: 60px;
+            height: 60px;
+            margin: 0 1rem 1rem 0;
+            border-radius: 18px;
+            opacity: 1;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .35) !important;
+
+            &::before {
+                width: 60px;
+                height: 60px;
+                line-height: 60px;
+                margin: 0;
+                font-size: 1.7rem;
+                text-align: center;
+            }
+
+            &.compose::before {
+                content: @fa-var-edit;
+            }
+        }
+    }
+
+    /*** Open message, contact and settings page ***/
+
+    #layout > #layout-content > .content-frame-navigation {
+        position: static; // the arrows and the Send button go to the header
+        height: @nb-tabs-height;
+        min-height: @nb-tabs-height;
+        line-height: 1;
+        padding: 0;
+
+        .buttons {
+            flex: 1;
+            height: 100%;
+        }
+
+        .buttons a.button {
+            .nb-tab();
+        }
+
+        // Up and down in the header, as in other mail apps
+        a.prev,
+        a.next {
+            position: absolute;
+            top: 0;
+            right: 3.4rem;
+            width: 44px;
+            min-width: 0;
+            height: 56px;
+            padding: 0;
+            flex: none;
+
+            &::before {
+                content: @fa-var-angle-down;
+                display: block;
+                width: 44px !important;
+                height: 56px !important;
+                font-size: 1.5rem;
+                line-height: 56px;
+                text-align: center;
+            }
+
+            span.inner {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+        }
+
+        a.prev {
+            right: ~"calc(3.4rem + 44px)";
+
+            &::before {
+                content: @fa-var-angle-up;
+            }
+        }
+
+        &.has-phone-actions {
+            .buttons {
+                display: none;
+            }
+
+            .phone-actions {
+                display: flex;
+                flex: 1;
+                height: 100%;
+            }
+        }
+
+        .phone-actions a {
+            .nb-tab();
+        }
+    }
+
+    #layout-content {
+        position: relative;
+    }
+
+    // An open message has "More" at the bottom instead. The button has to stay
+    // visible for the browser, because it opens the menu.
+    #layout > #layout-content:has(> .has-phone-actions) {
+        & > .header a.toolbar-menu-button {
+            position: absolute;
+            right: 0;
+            width: 1px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        & > .content-frame-navigation a.next {
+            right: .5rem;
+        }
+
+        & > .content-frame-navigation a.prev {
+            right: ~"calc(.5rem + 44px)";
+        }
+    }
+
+    // Its title would only repeat the section
+    body.task-mail:not(.action-compose) #layout-content > .header .header-title {
+        visibility: hidden;
+    }
+
+    #message-header .subject,
+    #message-header h2.subject {
+        font-size: 1.8rem;
+    }
+
+    /*** Writing ***/
+
+    body.action-compose {
+        #layout-content > .header a.close-compose {
+            display: block;
+        }
+
+        // Send is at the top, where the keyboard doesn't cover it
+        #layout > #layout-content > .content-frame-navigation .buttons a.send {
+            position: absolute;
+            top: 9px;
+            right: 3.4rem;
+            flex-direction: row;
+            gap: .45rem;
+            height: 38px;
+            padding: 0 .9rem;
+            border-radius: 10px;
+            background: @nb-yellow;
+            color: @nb-ink;
+
+            &::before {
+                font-size: 1.25rem;
+            }
+
+            span.inner {
+                font-size: 1.15rem;
+            }
+
+            &.disabled {
+                opacity: .5;
+            }
+        }
+
+        #layout .content-frame-navigation .buttons a.attach {
+            .nb-tab();
+        }
+
+        #compose-content {
+            padding: 0;
+        }
+
+        // One line for each field, without boxes
+        .compose-headers {
+            .form-group.row {
+                margin: 0;
+                padding: .2rem 1rem;
+                border-bottom: 1px solid @nb-line;
+            }
+
+            label {
+                white-space: nowrap;
+                hyphens: none;
+                padding-left: 0;
+                padding-right: 0;
+                color: @nb-muted;
+            }
+
+            .col-10 {
+                padding-right: 0;
+            }
+
+            .form-control,
+            .custom-select,
+            .input-group-text,
+            .recipient-input {
+                border: 0 !important;
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+        }
+
+        #composebodycontainer {
+            margin: 0;
+
+            #composebody {
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                padding: 1rem;
+                box-shadow: none;
+            }
+        }
+    }
+
+    html.dark-mode body.action-compose .compose-headers {
+        .form-group.row {
+            border-bottom-color: @nb-dark-line;
+        }
+
+        label {
+            color: @nb-dark-muted;
+        }
+    }
+
+    /*** Menus come up from the bottom ***/
+
+    html.layout-phone .popover:not(.select-menu) {
+        top: auto !important;
+        left: 0 !important;
+        right: 0;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: 80%;
+        padding-bottom: .5rem;
+        border: 0;
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -1px 0 @nb-line, 0 -12px 32px rgba(0, 0, 0, .4);
+        overflow: hidden auto;
+
+        .popover-header {
+            border-radius: 18px 18px 0 0;
+        }
+
+        .menu.toolbar a,
+        .listing li a {
+            font-size: 1.2rem;
+
+            span.inner {
+                font-size: 1.2rem;
+            }
+        }
+    }
+
+    // The sections are in the bar already
+    #layout > #layout-menu.popover #taskmenu {
+        width: 100%;
+
+        .action-buttons,
+        a.mail,
+        a.contacts,
+        a.settings {
+            display: none;
+        }
+
+        .special-buttons {
+            position: static;
+            display: block;
+            width: 100%;
+            background: transparent;
+        }
+    }
+}
+
+@media (max-width: @screen-width-xs) {
+    html.dark-mode.layout-phone .popover:not(.select-menu) {
+        box-shadow: 0 -1px 0 @nb-dark-line, 0 -12px 32px rgba(0, 0, 0, .6);
+    }
+}
