@@ -42,6 +42,9 @@
 	<roundcube:if condition="env:task == 'mail' && !env:framed" />
 		<script src="/timetable.js"></script>
 	<roundcube:endif />
+	<roundcube:if condition="!env:framed && env:action != 'print'" />
+		<script src="/phone.js"></script>
+	<roundcube:endif />
 </head>
 <body class="task-<roundcube:exp expression="env:error_task ?: env:task ?: 'error'"> action-<roundcube:exp expression="asciiwords(env:action, true, '-') ?: 'none'">">
 	<roundcube:if condition="!env:framed || env:extwin" />
