@@ -1,7 +1,7 @@
 /**
  * Departures skin: the mail list.
  *
- * Adds a letter tile and the first words of the message to each row, and two
+ * Adds a tile with the sender's picture or first letter and the first words of the message to each row, and two
  * buttons to the menu of a row. On wide screens the list takes the whole width
  * until a message is selected. The layout is in src/_timetable.less.
  */
@@ -30,6 +30,63 @@ document.addEventListener('DOMContentLoaded', function () {
         return element;
     }
 
+    // Pictures of senders from the plugin sender_pictures, three at a time, because
+    // the server may have to look for one. Without a picture the letter stays.
+    var pictures = {}, waiting = [], loading = 0;
+
+    function show_picture(tile, url) {
+        var image = document.createElement('img');
+        image.alt = '';
+        image.src = url;
+        tile.replaceChildren(image);
+        tile.classList.add('picture');
+    }
+
+    function load_pictures() {
+        while (loading < 3 && waiting.length) {
+            load_picture(waiting.shift());
+        }
+    }
+
+    function load_picture(url) {
+        var image = new Image();
+
+        function done(found) {
+            var tiles = pictures[url].tiles;
+            pictures[url] = { found: found };
+            if (found) {
+                tiles.forEach(function (tile) {
+                    show_picture(tile, url);
+                });
+            }
+            loading--;
+            load_pictures();
+        }
+
+        loading++;
+        image.onload = function () {
+            done(true);
+        };
+        image.onerror = function () {
+            done(false);
+        };
+        image.src = url;
+    }
+
+    function add_picture(tile, url) {
+        var picture = pictures[url];
+
+        if (!picture) {
+            pictures[url] = { tiles: [tile] };
+            waiting.push(url);
+            load_pictures();
+        } else if (picture.tiles) {
+            picture.tiles.push(tile);
+        } else if (picture.found) {
+            show_picture(tile, url);
+        }
+    }
+
     // Row contents. Text from messages is only ever set as text, never as HTML.
     rcmail.addEventListener('insertrow', function (e) {
         var cell = e.row.obj && e.row.obj.querySelector('td.subject'),
@@ -42,11 +99,14 @@ document.addEventListener('DOMContentLoaded', function () {
         var letter = sender.textContent.match(/[\p{L}\p{N}]/u),
             tile = span('tile', letter ? letter[0].toUpperCase() : '?'),
             message = rcmail.env.messages[e.uid],
-            preview = message && message.flags && message.flags.preview;
+            flags = (message && message.flags) || {};
 
         tile.setAttribute('aria-hidden', 'true');
         cell.prepend(tile);
-        cell.append(span('preview', preview || ''));
+        if (flags.picture) {
+            add_picture(tile, flags.picture);
+        }
+        cell.append(span('preview', flags.preview || ''));
     });
 
     function message_open() {
