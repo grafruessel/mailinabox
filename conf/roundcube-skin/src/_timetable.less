@@ -1,9 +1,233 @@
-// Departures: the mail list as a timetable (see departures/timetable.js).
-// Wide screens only. Smaller ones keep Elastic's one-column views.
+// Departures: the mail list and the folders (see departures/timetable.js).
+
+/*** Rows, for all sizes: tile, sender and date, subject, first words ***/
+
+html.timetable .messagelist {
+    tbody tr {
+        align-items: center;
+    }
+
+    tbody td {
+        border-color: transparent;
+    }
+
+    td.selection,
+    td.threads {
+        line-height: 1;
+    }
+
+    td.subject {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        column-gap: .75rem;
+        align-content: center;
+        padding: .65rem .75rem;
+
+        span {
+            line-height: 1.4;
+        }
+
+        span.fromto {
+            grid-area: ~"1 / 2";
+            padding: 0;
+            font-size: 1rem;
+            color: @nb-ink;
+        }
+
+        span.date,
+        span.size {
+            grid-area: ~"1 / 3";
+        }
+
+        span.subject {
+            grid-area: ~"2 / 2 / auto / span 2";
+            padding-right: 1.6rem;
+        }
+
+        span.preview {
+            .overflow-ellipsis();
+            grid-area: ~"3 / 2 / auto / span 2";
+            font-size: .95rem;
+            color: @nb-muted;
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        // Replied and forwarded; the colour of the tile shows what is unread
+        span.msgicon.status {
+            &:not(.replied):not(.forwarded) {
+                display: none;
+            }
+
+            &::before,
+            &::after {
+                height: 1.4em !important;
+                line-height: 1.4 !important;
+            }
+        }
+    }
+
+    span.tile {
+        grid-area: ~"1 / 1 / span 3";
+        flex: none;
+        align-self: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background-color: #55554f;
+        color: #fff;
+        font: 600 1.6rem/40px @nb-cond !important;
+        text-align: center;
+        .nb-split(rgba(0, 0, 0, .35));
+        background-size: 100% 1px;
+    }
+
+    tr.unread span.tile {
+        background-color: @nb-yellow;
+        color: @nb-ink;
+    }
+
+    tr.selected td.subject span.preview {
+        color: @nb-ink;
+    }
+
+    tr.selected span.tile {
+        background-color: @nb-board;
+        color: #fff !important;
+    }
+}
+
+html.dark-mode.timetable .messagelist {
+    td.subject span.fromto {
+        color: @nb-dark-ink;
+    }
+
+    td.subject span.preview {
+        color: @nb-dark-muted;
+    }
+
+    tr.selected td.subject span {
+        &.fromto,
+        &.preview {
+            color: @nb-ink;
+        }
+    }
+}
+
+.listing-hover-menu {
+    // The message size, to leave more of the row visible
+    span.txt {
+        display: none;
+    }
+
+    a.archive::before {
+        content: @fa-var-archive;
+    }
+
+    a.read::before {
+        .font-icon-regular(@fa-var-envelope-open);
+    }
+
+    a.unread::before {
+        .font-icon-regular(@fa-var-envelope);
+    }
+}
+
+/*** Folders: rounded, without lines ***/
+
+#layout-sidebar .folderlist {
+    padding: .5rem;
+
+    li.mailbox {
+        border: 0;
+
+        & > a {
+            border: 0;
+            border-radius: 8px;
+        }
+
+        &.selected {
+            background-color: transparent;
+
+            & > a {
+                box-shadow: none;
+            }
+        }
+
+        &:not(.selected) > a:hover {
+            background-color: fade(@nb-muted, 14%);
+        }
+    }
+
+    .unreadcount {
+        background: transparent;
+        color: inherit;
+    }
+}
+
+html.dark-mode #layout-sidebar .folderlist {
+    .unreadcount {
+        background: transparent;
+        color: @nb-dark-ink;
+    }
+
+    li.mailbox.selected {
+        background-color: transparent;
+    }
+}
+
+/*** Search: a rounded field ***/
+
+#layout-list .searchbar {
+    flex: none;
+    height: 40px;
+    min-height: 40px;
+    margin: 10px 10px 6px;
+    border: 0;
+    border-radius: 20px;
+    background-color: @nb-surface;
+
+    &:focus-within {
+        box-shadow: 0 0 0 2px @nb-yellow;
+    }
+
+    form::before,
+    a::before {
+        height: 40px;
+        line-height: 40px;
+    }
+}
+
+html.dark-mode #layout-list .searchbar {
+    background-color: @nb-dark-surface;
+}
+
+/*** Page controls: together on the right ***/
+
+#layout > #layout-list > .pagenav {
+    justify-content: flex-end;
+    padding: 0 .75rem !important;
+
+    a {
+        flex: none;
+        width: 2.4rem;
+    }
+
+    .pagenav-text {
+        order: -1;
+        flex: 0 1 auto;
+        margin-right: .75rem;
+        font-size: .95rem;
+    }
+}
+
+/*** Wide screens. Smaller ones keep Elastic's one-column views. ***/
 
 @media screen and (min-width: (@screen-width-medium + 1px)) {
     html.timetable {
-        // The arrow that brings the full timetable back
+        // The arrow that brings the full list back
         #layout-content > .header a.back-list-button {
             display: block !important; // Elastic's script hides it on wide screens
             position: absolute;
@@ -22,6 +246,7 @@
             }
 
             #layout-list {
+                position: relative;
                 flex: 1 1 0 !important;
                 width: auto !important;
                 max-width: none;
@@ -30,23 +255,35 @@
                 & > .column-resizer {
                     display: none;
                 }
-            }
 
-            #layout-list > .header .toolbar {
-                margin-right: auto;
+                & > .header .toolbar {
+                    margin-right: auto;
+                }
+
+                & > .header .header-title {
+                    visibility: hidden; // the search is there
+                }
+
+                // The search moves up into the empty middle of the header
+                & > .searchbar {
+                    position: absolute;
+                    top: 0;
+                    left: 20rem;
+                    right: 8rem;
+                    max-width: 46rem;
+                    margin: 10px 0;
+                }
             }
 
             #messagelist-content {
-                padding: 0 clamp(1rem, 2.5vw, 2.5rem) 1.5rem;
+                padding: 0 1rem 1.5rem;
             }
 
             .messagelist {
-                // The line belongs to the row, so that it runs through all cells
                 tbody tr {
                     display: flex;
-                    align-items: center;
-                    height: 62px;
-                    border-bottom: 2px solid @nb-ink;
+                    height: 58px;
+                    border-bottom: 1px solid @nb-line;
                 }
 
                 tbody td {
@@ -55,44 +292,48 @@
                 }
 
                 td.subject {
-                    display: grid;
+                    display: flex;
+                    flex-wrap: nowrap;
                     flex: 1;
-                    grid-template-columns: 8.5rem minmax(9rem, 15rem) minmax(0, 1fr) auto;
-                    column-gap: 1.5rem;
+                    min-width: 0;
                     align-items: center;
-                    height: 60px;
+                    column-gap: 1rem;
+                    height: 57px;
                     padding: 0 0 0 .5rem;
 
-                    span.date,
-                    span.size {
-                        order: 1;
-                        font: 500 1.25rem/1.2 @nb-cond;
-                        color: @nb-muted;
-                    }
-
                     span.fromto {
-                        order: 2;
-                        padding: 0;
-                        font-size: 1.1rem;
-                        font-weight: 400;
-                        color: @nb-ink;
+                        order: 1;
+                        flex: 0 0 clamp(9rem, 16vw, 16rem);
+                        font-size: 1.05rem;
                     }
 
                     span.subject {
-                        order: 3;
-                        font: 600 1.55rem/1.3 @nb-cond;
+                        order: 2;
+                        flex: 0 1 auto;
+                        width: auto;
+                        padding: 0;
+                        font: 500 1.35rem/1.4 @nb-cond;
                     }
 
-                    // The status is written out, so the small icons are not needed
+                    span.preview {
+                        display: block;
+                        order: 3;
+                        flex: 1 1 0;
+                        min-width: 0;
+                        font-size: 1rem;
+                    }
+
+                    // The status is written out
                     span.msgicon.status {
                         display: none;
                     }
 
                     &::after {
                         order: 4;
-                        padding: 3px 10px;
+                        flex: none;
+                        padding: 2px 10px;
                         border-radius: 6px;
-                        font: 600 1.15rem/1.25 @nb-cond;
+                        font: 600 1.05rem/1.35 @nb-cond;
                         background: @nb-surface;
                         color: @nb-ink;
                     }
@@ -104,10 +345,20 @@
                     &:has(.status.replied)::after {
                         content: var(--status-replied);
                     }
+
+                    span.date,
+                    span.size {
+                        order: 6;
+                        flex: 0 0 6.5rem;
+                        text-align: right;
+                        font: 500 1.15rem/1.4 @nb-cond;
+                        color: @nb-muted;
+                    }
                 }
 
                 tr.unread td.subject {
-                    span.fromto {
+                    span.fromto,
+                    span.subject {
                         font-weight: 600;
                     }
 
@@ -118,12 +369,18 @@
                     }
                 }
 
+                // Flag and paper clip
                 td.flags {
+                    position: static;
                     display: flex;
                     flex-direction: row-reverse;
                     align-items: center;
-                    width: 5.5rem;
-                    height: 60px;
+                    width: 4.6rem;
+                    height: 57px;
+
+                    .flag {
+                        visibility: visible;
+                    }
 
                     & > span {
                         width: 1.9rem;
@@ -133,57 +390,54 @@
                     }
                 }
 
-                tbody tr:hover td {
-                    background-color: @nb-yellow;
-
-                    &, a,
-                    span.date,
-                    span.size,
-                    span.fromto,
-                    span.flag,
-                    span.attachment span {
-                        color: @nb-ink !important;
+                // The buttons of the row take the place of the date
+                tbody tr:hover {
+                    td {
+                        background-color: @nb-surface;
                     }
 
-                    &.subject::after {
-                        background: @nb-ink;
-                        color: @nb-yellow;
+                    td.subject span.date,
+                    td.subject span.size,
+                    td.flags * {
+                        visibility: hidden !important;
                     }
                 }
             }
-        }
 
-        // The size is left out, so that the menu doesn't cover the status
-        &:not(.message-open) .listing-hover-menu {
-            right: clamp(1rem, 2.5vw, 2.5rem);
+            .listing-hover-menu {
+                right: 1.25rem;
+                border: 0;
+                background: transparent;
 
-            span.txt {
-                display: none;
+                a {
+                    border-radius: 8px;
+                }
             }
         }
 
         // A message is open: compact list beside it
         &.message-open #layout-list {
-            min-width: 320px;
+            min-width: 340px;
         }
     }
 
     html.dark-mode.timetable:not(.message-open) .messagelist {
         tbody tr {
-            border-bottom-color: #6a6a66;
+            border-bottom-color: #353533;
+        }
+
+        tbody tr:hover td {
+            background-color: @nb-dark-surface;
         }
 
         td.subject {
-            span.date {
+            span.date,
+            span.size {
                 color: @nb-dark-muted;
             }
 
-            span.fromto {
-                color: @nb-dark-ink;
-            }
-
             &::after {
-                background: @nb-dark-surface;
+                background: #3d3d3b;
                 color: @nb-dark-ink;
             }
         }

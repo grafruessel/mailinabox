@@ -107,6 +107,11 @@ rm -rf ${RCM_DIR}/skins/departures
 cp -r conf/roundcube-skin/departures ${RCM_DIR}/skins/departures
 chmod -R u=rwX,go=rX ${RCM_DIR}/skins/departures
 
+# Install our plugin that gives the skin the first words of each message for the mail list.
+rm -rf ${RCM_PLUGIN_DIR}/message_preview
+cp -r conf/roundcube-skin/message_preview ${RCM_PLUGIN_DIR}/message_preview
+chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/message_preview
+
 # ### Configuring Roundcube
 
 # Generate a secret key of PHP-string-safe characters appropriate
@@ -146,7 +151,7 @@ cat > $RCM_CONFIG <<EOF;
 \$config['product_name'] = '$PRIMARY_HOSTNAME Webmail';
 \$config['cipher_method'] = 'AES-256-CBC'; # persistent login cookie and potentially other things
 \$config['des_key'] = '$SECRET_KEY'; # 37 characters -> ~256 bits for AES-256, see above
-\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav');
+\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview');
 \$config['skin'] = 'departures';
 \$config['login_autocomplete'] = 2;
 \$config['login_username_filter'] = 'email';

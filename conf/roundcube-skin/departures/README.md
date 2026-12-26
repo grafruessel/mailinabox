@@ -8,15 +8,12 @@ It extends Roundcube's standard skin "Elastic" by Aleksander Machniak and the
 Roundcube team. All templates except the login page and the page layout are
 read from the installed Elastic, and so are all scripts except `timetable.js`.
 
-On screens from 1025 pixels wide the mail list is a full-width timetable. Opening
-a message moves the list to the side; the back arrow or Escape brings it back.
-`timetable.js` and `../src/_timetable.less` do this. For the usual layout with the
-message always beside the list, remove both, with the line that loads each, and
-build again.
-
-`styles/*.min.css` and `templates/includes/layout.html` are generated from
-Elastic. Don't edit them: change `../src` and run `../build.sh`. Run it as well
-when the Roundcube version changes.
+Each row of the mail list has a tile with the sender's first letter, yellow while the
+message is unread, and the first words of the message. The words come from the plugin
+`../message_preview`, which asks Dovecot for them. Without it the list works, but has no
+such text. On screens from 1025 pixels wide the list is full width. Opening a message
+moves it to the side; the back arrow or Escape brings it back. `timetable.js` and
+`../src/_timetable.less` do this.
 
 The icons are Phosphor Icons, placed at the character codes that Elastic uses for
 Font Awesome, so no other stylesheet has to change. `../build-icons.py` has the list
