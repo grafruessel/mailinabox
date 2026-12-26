@@ -52,6 +52,8 @@ For more information on how Mail-in-a-Box handles your privacy, see the [securit
 Installation
 ------------
 
+This is an unofficial fork. [What it changes](docs/ubuntu-26.04.md) compared with the official version, and what isn't tested, is described separately.
+
 See the [setup guide](https://mailinabox.email/guide.html) for detailed, user-friendly instructions.
 
 For experts, start with a completely fresh (really, I mean it) Ubuntu 26.04 LTS 64-bit machine. On the machine...
