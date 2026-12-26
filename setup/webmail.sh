@@ -99,6 +99,14 @@ if [ $needs_update == 1 ]; then
 	echo $UPDATE_KEY > ${RCM_DIR}/version
 fi
 
+# Install our own skin next to Roundcube's standard skin, which it extends. This runs
+# every time, because an update of Roundcube deletes it and the skin can change alone.
+# Its stylesheets are built from Roundcube's: after raising the Roundcube version,
+# run conf/roundcube-skin/build.sh and commit the result.
+rm -rf ${RCM_DIR}/skins/departures
+cp -r conf/roundcube-skin/departures ${RCM_DIR}/skins/departures
+chmod -R u=rwX,go=rX ${RCM_DIR}/skins/departures
+
 # ### Configuring Roundcube
 
 # Generate a secret key of PHP-string-safe characters appropriate
@@ -139,7 +147,7 @@ cat > $RCM_CONFIG <<EOF;
 \$config['cipher_method'] = 'AES-256-CBC'; # persistent login cookie and potentially other things
 \$config['des_key'] = '$SECRET_KEY'; # 37 characters -> ~256 bits for AES-256, see above
 \$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav');
-\$config['skin'] = 'elastic';
+\$config['skin'] = 'departures';
 \$config['login_autocomplete'] = 2;
 \$config['login_username_filter'] = 'email';
 \$config['password_charset'] = 'UTF-8';
