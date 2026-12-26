@@ -1,0 +1,156 @@
+// Departures: colours and sizes, read by Elastic's variables.less.
+// The palette is the one of nikolai.blog.
+
+@nb-board:      #141414;
+@nb-tile:       #2b2b2b;
+@nb-ink:        #141414;
+@nb-paper:      #fff;
+@nb-surface:    #f3f3f0;
+@nb-line:       #d9d9d4;
+@nb-muted:      #5e5e5a;
+@nb-yellow:     #fec600;
+@nb-red:        #e30613;
+@nb-green:      #00c070;
+@nb-board-muted: #c9c9c4;
+
+@nb-dark-paper:   #1e1e1d;
+@nb-dark-surface: #2b2b2b;
+@nb-dark-line:    #454542;
+@nb-dark-ink:     #f3f3f0;
+@nb-dark-muted:   #b4b4ae;
+
+@nb-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+@nb-text: Barlow, "Helvetica Neue", Arial, sans-serif;
+
+@page-font-size:        15px;
+@layout-header-height:  62px;
+@layout-menu-width:     84px;
+@layout-menu-width-sm:  46px;
+
+@color-main:            @nb-yellow;
+@color-main-dark:       @nb-board;
+@color-black:           @nb-ink;
+@color-font:            @nb-ink;
+@color-link:            @nb-ink;
+@color-link-hover:      @nb-ink;
+@color-border:          @nb-line;
+@color-error:           @nb-red;
+@color-success:         #007a47;
+@color-warning:         @nb-yellow;
+@color-black-shade-text:   @nb-muted;
+@color-black-shade-border: @nb-line;
+@color-black-shade-bg:     @nb-surface;
+
+@color-layout-header:             @nb-ink;
+@color-layout-header-background:  @nb-paper;
+
+@color-taskmenu-background:                     @nb-board;
+@color-taskmenu-button:                         @nb-board-muted;
+@color-taskmenu-button-selected:                #fff;
+@color-taskmenu-button-action:                  @nb-ink;
+@color-taskmenu-button-action-hover:            @nb-ink;
+@color-taskmenu-button-selected-background:     @nb-tile;
+@color-taskmenu-button-background-hover:        @nb-tile;
+@color-taskmenu-button-action-background:       @nb-yellow;
+@color-taskmenu-button-action-background-hover: #fff;
+@color-taskmenu-button-logout:                  @nb-board-muted;
+@color-taskmenu-button-logout-hover:            #fff;
+
+@color-toolbar-button-background-hover: @nb-surface;
+@color-searchbar-background:            @nb-paper;
+@color-menu-hover:                      @nb-ink;
+@color-menu-hover-background:           @nb-yellow;
+
+@color-list-selected:             @nb-ink;
+@color-list-selected-background:  @nb-yellow;
+@color-list-flagged:              @nb-ink;
+@color-list-deleted:              fadeout(@nb-ink, 50%);
+@color-list-droptarget-background: tint(@nb-yellow, 60%);
+@color-list-focus-indicator:      @nb-ink;
+@color-list-border:               @nb-line;
+@color-list-badge:                #fff;
+@color-list-badge-background:     @nb-board;
+@color-list-recent:               @nb-ink;
+@color-list-recent-badge:         #fff;
+@color-list-recent-badge-background: @nb-red;
+@color-list-icon:                 @nb-muted;
+@color-list-unread-status:        @nb-red;
+@color-attachmentlist-border:     @nb-surface;
+@color-attachmentlist-background: @nb-surface;
+
+@color-message-link:              @nb-ink;
+@color-message-background:        @nb-surface;
+@color-message-information:       @nb-board;
+@color-message-loading:           @nb-tile;
+@color-message-warning-text:      @nb-ink;
+@color-message-information-box-background: @nb-surface;
+
+@color-popover-shadow:            fade(#000, 18%);
+@color-popover-mobile-header-background: @nb-board;
+@color-popover-mobile-dropbutton-background: @nb-surface;
+@color-dialog-overlay-background: fade(@nb-board, 60%);
+
+@color-input-border:              #8a8a85;
+@color-input-border-focus:        @nb-ink;
+@color-input-border-focus-shadow: fade(@nb-yellow, 60%);
+@color-input-placeholder:         #757570;
+@color-checkbox:                  @nb-muted;
+@color-checkbox-checked:          @nb-ink;
+@color-checkbox-checked-disabled: #8a8a85;
+@color-image-upload-background:   @nb-surface;
+
+@color-btn-secondary:             @nb-ink;
+@color-btn-secondary-background:  @nb-surface;
+@color-btn-primary:               @nb-ink;
+@color-btn-primary-background:    @nb-yellow;
+
+@color-quota-value:               @nb-ink;
+@color-blockquote-background:     transparent;
+@color-blockquote-0:              @nb-muted;
+@color-blockquote-1:              @nb-muted;
+@color-blockquote-2:              @nb-muted;
+@color-blockquote-0-border:       @nb-yellow;
+@color-blockquote-1-border:       @nb-line;
+@color-blockquote-2-border:       @nb-line;
+@color-messagepart-border:        @nb-surface;
+@color-messagepart-background:    @nb-surface;
+
+@color-datepicker-highlight:            @nb-ink;
+@color-datepicker-highlight-background: @nb-surface;
+@color-datepicker-active:               @nb-ink;
+
+@color-scrollbar-thumb:     #a9a9a3;
+@color-scrollbar-track:     transparent;
+
+// Dark mode
+@color-dark-main:           @nb-yellow;
+@color-dark-background:     @nb-dark-paper;
+@color-dark-font:           @nb-dark-ink;
+@color-dark-border:         @nb-dark-line;
+@color-dark-hint:           @nb-dark-muted;
+@color-dark-information:    @nb-dark-surface;
+@color-dark-success:        #006b3f;
+@color-dark-warning:        #6b5400;
+@color-dark-error:          #a8040e;
+@color-dark-list-selected:            @nb-ink;
+@color-dark-list-selected-background: @nb-dark-surface;
+@color-dark-list-badge:               @nb-ink;
+@color-dark-list-badge-background:    @nb-dark-ink;
+@color-dark-list-border:              #353533;
+@color-dark-input-border:             #7d7d78;
+@color-dark-input-focus:              #fff;
+@color-dark-input-border-focus:       @nb-yellow;
+@color-dark-input-addon-background:   @nb-dark-surface;
+@color-dark-checkbox:                 #6a6a66;
+@color-dark-btn:                      #fff;
+@color-dark-btn-secondary-background: #3d3d3b;
+@color-dark-popover-background:       #262625;
+@color-dark-popover-border:           #6a6a66;
+@color-dark-scrollbar-thumb:          #5a5a56;
+@color-dark-scrollbar-track:          transparent;
+@color-dark-blockquote-0:             @nb-dark-muted;
+@color-dark-blockquote-1:             @nb-dark-muted;
+@color-dark-blockquote-2:             @nb-dark-muted;
+@color-dark-blockquote-0-border:      @nb-yellow;
+@color-dark-blockquote-1-border:      #6a6a66;
+@color-dark-blockquote-2-border:      #6a6a66;
