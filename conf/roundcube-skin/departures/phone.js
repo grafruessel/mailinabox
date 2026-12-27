@@ -94,6 +94,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Elastic can hide the bar with a form's Save button while the frame is still empty,
+    // and then doesn't show it again for a new entry, such as a CardDAV account
+    var frame = document.querySelector('#layout-content iframe');
+
+    if (frame) {
+        frame.addEventListener('load', function () {
+            $('.content-frame-navigation').has('.buttons > *').removeClass('hidden');
+        });
+    }
+
     if (rcmail.env.task === 'mail' && rcmail.env.action === 'compose') {
         document.querySelector('#layout-content > .header .task-menu-button').before(
             button('button icon cancel close-compose', close, function () {

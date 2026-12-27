@@ -177,10 +177,13 @@ cat > $RCM_CONFIG <<EOF;
 EOF
 
 # Configure CardDav
+#
+# Users can add address books of other services under Settings, CardDAV. The Nextcloud
+# address book is set up here for everyone, so it's hidden there and can't be broken.
 cat > ${RCM_PLUGIN_DIR}/carddav/config.inc.php <<EOF;
 <?php
 /* Do not edit. Written by Mail-in-a-Box. Regenerated on updates. */
-\$prefs['_GLOBAL']['hide_preferences'] = true;
+\$prefs['_GLOBAL']['hide_preferences'] = false;
 \$prefs['_GLOBAL']['suppress_version_warning'] = true;
 \$prefs['Nextcloud'] = [
 	'accountname' =>  'Nextcloud',
@@ -188,6 +191,7 @@ cat > ${RCM_PLUGIN_DIR}/carddav/config.inc.php <<EOF;
 	'username'    =>  '%u', // login username
 	'password'    =>  '%p', // login password
 	'ssl_noverify' => false,  // to allow our Lets Encrypt Certificate
+	'hide'        =>  true, // not on the settings page
 	'extra_addressbooks' => [
 		[
 			'url'          =>  'https://${PRIMARY_HOSTNAME}/cloud/remote.php/dav/addressbooks/users/%u/contacts/',
