@@ -95,6 +95,17 @@ document.addEventListener('DOMContentLoaded', function () {
                     UI.show_sidebar();
                 })
             );
+
+            // Elastic's button above the text, which opens the editor for formatted text
+            var formatted = document.querySelector('#composebodycontainer .mce-i-html:not([disabled])');
+
+            if (formatted) {
+                $('.content-frame-navigation .buttons').append(
+                    button('button format', german ? 'Formatieren' : 'Format', function () {
+                        formatted.click();
+                    })
+                );
+            }
         });
     }
 

@@ -11,7 +11,9 @@ read from the installed Elastic, and so are all scripts except `timetable.js` an
 
 The main menu is a bar across the top. In the mail list on wide screens it also holds
 the search. Phones have the sections at the bottom, and an open message has its main
-actions there (`phone.js` and `../src/_phone.less`).
+actions there (`phone.js` and `../src/_phone.less`). On the compose page the button for
+formatted text is there too, because Elastic's bar above the text would cover its first
+line.
 
 Each row of the mail list has a tile with the sender's picture or first letter, yellow
 while the message is unread, and the first words of the message. The words come from the plugin

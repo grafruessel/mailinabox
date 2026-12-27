@@ -5,7 +5,8 @@
 #phone-tabs,
 .phone-actions,
 .close-compose,
-#layout .content-frame-navigation .buttons a.attach {
+#layout .content-frame-navigation .buttons a.attach,
+#layout .content-frame-navigation .buttons a.format {
     display: none;
 }
 
@@ -28,7 +29,7 @@ html.touch {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        gap: 2px;
         min-width: 0;
         max-width: none;
         height: 100%;
@@ -51,7 +52,7 @@ html.touch {
             display: block;
             max-width: 100%;
             padding: 0;
-            font: 600 .95rem/1 @nb-cond;
+            font: 600 .95rem/1.25 @nb-cond; // less cuts off the g
             .overflow-ellipsis();
             white-space: nowrap;
         }
@@ -379,8 +380,18 @@ html.touch {
             }
         }
 
-        #layout .content-frame-navigation .buttons a.attach {
+        #layout .content-frame-navigation .buttons a.attach,
+        #layout .content-frame-navigation .buttons a.format {
             .nb-tab();
+        }
+
+        #layout .content-frame-navigation .buttons a.format::before {
+            content: @fa-var-spell-check;
+        }
+
+        // The editor for formatted text is open already
+        #layout > #layout-content:has(.tox-tinymce) > .content-frame-navigation .buttons a.format {
+            display: none;
         }
 
         #compose-content {
@@ -395,16 +406,70 @@ html.touch {
                 border-bottom: 1px solid @nb-line;
             }
 
-            label {
+            .form-group.row {
+                flex-wrap: nowrap;
+            }
+
+            // As high as one line of the field, also if that has several lines
+            label.col-form-label {
+                display: flex;
+                flex: 0 0 auto;
+                align-items: center;
+                width: auto;
+                min-width: 4.2rem;
+                max-width: none;
+                height: 40px;
+                padding: 0 .6rem 0 0;
+                line-height: 1.2;
                 white-space: nowrap;
                 hyphens: none;
-                padding-left: 0;
-                padding-right: 0;
                 color: @nb-muted;
             }
 
             .col-10 {
+                flex: 1 1 0;
+                min-width: 0;
+                max-width: none;
                 padding-right: 0;
+            }
+
+            .form-control,
+            .custom-select {
+                min-height: 40px;
+                padding-left: 0;
+            }
+
+            .input-group-append {
+                height: 40px;
+            }
+
+            .recipient-input {
+                padding: 0;
+
+                li.recipient {
+                    align-items: center;
+                    width: auto;
+                    height: 32px;
+                    margin: 4px .3rem 4px 0;
+
+                    a.button::before {
+                        display: block;
+                        height: 30px;
+                        margin: 0;
+                        line-height: 30px;
+                    }
+                }
+
+                // Next to the last recipient if there is room
+                li.input {
+                    min-width: 60px;
+
+                    input {
+                        height: 40px;
+                        margin: 0;
+                        padding: 0;
+                    }
+                }
             }
 
             .form-control,
@@ -420,7 +485,14 @@ html.touch {
         #composebodycontainer {
             margin: 0;
 
+            // This bar would cover the first line of the text. Its only button
+            // is in the bar at the bottom.
+            .editor-toolbar {
+                display: none;
+            }
+
             #composebody {
+                resize: none;
                 border: 0;
                 border-radius: 0;
                 background: transparent;
