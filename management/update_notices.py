@@ -5,7 +5,8 @@
 #
 # Prints nothing if there is nothing new to say, so that daily_tasks.sh only sends an
 # email when needed: on the day a new version is first seen, and again every Monday
-# until an update within the installed series (such as 1.7) is installed.
+# until an update within the installed series (such as 1.7) is installed. A later series
+# is announced once.
 #
 # It asks api.github.com for the published releases. Nothing about this box is sent.
 #
@@ -91,7 +92,9 @@ def check(programs, state, today, show_all=False):
 		known.pop("failing_since", None)
 
 		if same and (same != known.get("same") or today.weekday() == 0): due = True
-		if later and later != known.get("later"): due = True
+		# Later versions of a series that was already announced aren't news.
+		announced = known.get("later")
+		if later and (not announced or parse(later)[:series_parts] > parse(announced)[:series_parts]): due = True
 		known["same"], known["later"] = same, later
 
 		if same or later:
