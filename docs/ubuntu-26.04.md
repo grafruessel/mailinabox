@@ -93,6 +93,8 @@ Webmail uses a theme called Departures, with a light and a dark mode. It extends
 * The menu is at the top. In the mail list on wide screens it also holds the search ([#8](https://github.com/grafruessel/mailinabox/pull/8)).
 * Senders have a picture: the photo from your address book, else the logo of their domain, else a letter.
 * Phones have the menu and the message actions at the bottom ([#9](https://github.com/grafruessel/mailinabox/pull/9)).
+* Phones show more messages at once and have the site's icon at the top left of every view.
+* In dark mode, formatted messages with only black text have the dark background, and so has the editor. Messages with other colours stay on white ([#13](https://github.com/grafruessel/mailinabox/pull/13)).
 
 **Privacy of logos:** the server fetches them and keeps them for 30 days, so the browser contacts no sender. The first message you see from a new domain makes the server contact that domain's website. It looks for a logo only if the message passed DMARC and isn't in the spam folder. A logo doesn't prove that a sender is honest.
 
@@ -103,7 +105,6 @@ Not tested
 
 * Upgrading an existing Ubuntu 22.04 box. Only fresh installs were tested.
 * A real certificate renewal with the new `cryptography` version.
-* The phone layout on a real iPhone.
 * Logos that senders publish for mail (BIMI).
 * Restoring a backup worked in a test, but `management/backup.py --verify` reported an error whose cause isn't known.
 
