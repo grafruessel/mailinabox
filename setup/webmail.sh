@@ -46,7 +46,9 @@ HTML5_NOTIFIER_VERSION=68d9ca194212e15b3c7225eb6085dbcf02fd13d7 # version 0.6.4+
 CARDDAV_VERSION=$(echo "${carddav_version[-1]}") # always the latest version in the carddav_version array, located in hash_cache.sh
 CARDDAV_HASH=$(echo "${carddav_hash_sha256[-1]}")
 
-UPDATE_KEY=$VERSION:$PERSISTENT_LOGIN_VERSION:$HTML5_NOTIFIER_VERSION:$CARDDAV_VERSION
+PERSISTENT_LOGIN_PATCH=$(sha256sum conf/roundcube-persistent-login.patch | cut -c1-12) # our changes to that version
+
+UPDATE_KEY=$VERSION:$PERSISTENT_LOGIN_VERSION:$PERSISTENT_LOGIN_PATCH:$HTML5_NOTIFIER_VERSION:$CARDDAV_VERSION
 
 # paths that are often reused.
 RCM_DIR=/usr/local/lib/roundcubemail
@@ -81,6 +83,10 @@ if [ $needs_update == 1 ]; then
 
 	# install roundcube persistent_login plugin
 	git_clone https://github.com/mfreiholz/Roundcube-Persistent-Login-Plugin.git $PERSISTENT_LOGIN_VERSION '' ${RCM_PLUGIN_DIR}/persistent_login
+
+	# Fix its token mode, which we turn on below: without the patch, two requests at the same
+	# time or a lost answer, both common on phones, sign the user out on all devices.
+	git -C ${RCM_PLUGIN_DIR}/persistent_login apply --whitespace=nowarn "$PWD/conf/roundcube-persistent-login.patch" || exit 1
 
 	# install roundcube html5_notifier plugin
 	git_clone https://github.com/kitist/html5_notifier.git $HTML5_NOTIFIER_VERSION '' ${RCM_PLUGIN_DIR}/html5_notifier
@@ -182,6 +188,23 @@ cat > $RCM_CONFIG <<EOF;
 ?>
 EOF
 
+# The file has the secret key, so only root and PHP may read it.
+chown root:www-data $RCM_CONFIG
+chmod 640 $RCM_CONFIG
+
+# Configure "Keep me logged in" on the login page
+#
+# A device stays signed in until webmail hasn't been opened on it for 30 days. The cookie has
+# only a random token that is replaced at each use. The password stays on the server, encrypted
+# with the secret key above. That key changes with every setup run, which ends these logins.
+cat > ${RCM_PLUGIN_DIR}/persistent_login/config.inc.php <<'EOF'
+<?php
+/* Do not edit. Written by Mail-in-a-Box. Regenerated on updates. */
+$config['ifpl_login_expire'] = 60*60*24*30; // seconds
+$config['ifpl_use_auth_tokens'] = true;
+?>
+EOF
+
 # Configure CardDav
 #
 # Users can add address books of other services under Settings, CardDAV. The Nextcloud
@@ -214,6 +237,7 @@ EOF
 # Create writable directories.
 mkdir -p /var/log/roundcubemail /var/tmp/roundcubemail "$STORAGE_ROOT/mail/roundcube"
 chown -R www-data:www-data /var/log/roundcubemail /var/tmp/roundcubemail "$STORAGE_ROOT/mail/roundcube"
+chmod 750 "$STORAGE_ROOT/mail/roundcube" # sessions and login tokens have encrypted passwords
 
 # Ensure the log file monitored by fail2ban exists, or else fail2ban can't start.
 sudo -u www-data touch /var/log/roundcubemail/errors.log
@@ -246,8 +270,13 @@ chmod -R 774 ${RCM_PLUGIN_DIR}/carddav
 
 # Run Roundcube database migration script (database is created if it does not exist)
 php"$PHP_VER" ${RCM_DIR}/bin/updatedb.sh --dir ${RCM_DIR}/SQL --package roundcube
+
+# Create the table for the logins of persistent_login, and drop the logins that can't be
+# decrypted anymore because the secret key has changed.
+hide_output sqlite3 "$STORAGE_ROOT/mail/roundcube/roundcube.sqlite" ".read ${RCM_PLUGIN_DIR}/persistent_login/sql/sqlite.sql" 'DELETE FROM auth_tokens;'
+
 chown www-data:www-data "$STORAGE_ROOT/mail/roundcube/roundcube.sqlite"
-chmod 664 "$STORAGE_ROOT/mail/roundcube/roundcube.sqlite"
+chmod 640 "$STORAGE_ROOT/mail/roundcube/roundcube.sqlite"
 
 # Patch the Roundcube code to eliminate an issue that causes postfix to reject our sqlite
 # user database (see https://github.com/mail-in-a-box/mailinabox/issues/2185)
