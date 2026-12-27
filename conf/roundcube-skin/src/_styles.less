@@ -645,6 +645,13 @@ html.dark-mode .message-htmlpart.dark-mail {
     }
 }
 
+// The bar at the top has this button already, except on phones
+@media screen and (min-width: (@screen-width-xs + 1px)) {
+    .floating-action-buttons a.compose {
+        display: none !important;
+    }
+}
+
 label {
     font-weight: 400;
 }
