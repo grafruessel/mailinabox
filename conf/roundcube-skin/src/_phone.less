@@ -347,6 +347,13 @@ html.touch {
         font-size: 1.8rem;
     }
 
+    // Reports of the box forbid line breaks in their text
+    .message-htmlpart pre {
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere;
+        overflow-x: auto !important;
+    }
+
     /*** Writing ***/
 
     body.action-compose {

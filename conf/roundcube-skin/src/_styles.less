@@ -551,6 +551,40 @@ ul.treelist li.selected > div > a {
     border-right: 0 !important;
 }
 
+// Formatted messages that have only black text on white, see departures/darkmail.js
+html.dark-mode .message-htmlpart.dark-mail {
+    background-color: transparent;
+    color: @nb-dark-ink;
+
+    a,
+    a * {
+        color: @nb-yellow !important;
+    }
+
+    pre {
+        color: inherit;
+    }
+
+    blockquote {
+        background-color: transparent;
+        color: @nb-dark-muted;
+        border-color: @nb-yellow;
+    }
+
+    .dark-mail-text {
+        color: @nb-dark-ink !important;
+    }
+
+    .dark-mail-background {
+        background-color: transparent !important;
+    }
+
+    // Logos are often black without a background
+    img:not([width="1"]):not([height="1"]) {
+        background-color: #fff;
+    }
+}
+
 /*** Buttons and forms ***/
 
 .btn {
