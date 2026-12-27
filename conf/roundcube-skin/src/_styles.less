@@ -168,6 +168,16 @@ a.toolbar-button {
             line-height: 40px;
             margin-right: .75rem;
 
+            .inbox-link {
+                display: block !important; // Elastic hides links here
+                border-radius: 8px;
+
+                &:focus-visible {
+                    outline: 2px solid #fff;
+                    outline-offset: 2px;
+                }
+            }
+
             img#logo {
                 display: block;
                 width: 40px;

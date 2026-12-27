@@ -94,6 +94,7 @@ Webmail uses a theme called Departures, with a light and a dark mode. It extends
 * Senders have a picture: the photo from your address book, else the logo of their domain, else a letter.
 * Phones have the menu and the message actions at the bottom ([#9](https://github.com/grafruessel/mailinabox/pull/9)).
 * Phones show more messages at once and have the site's icon at the top left of every view.
+* The site's icon at the top left opens the inbox on every screen size.
 * In dark mode, formatted messages with only black text have the dark background, and so has the editor. Messages with other colours stay on white ([#13](https://github.com/grafruessel/mailinabox/pull/13)).
 * Contacts have the same view as the mail list, with photo, company, address and phone number.
 

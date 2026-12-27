@@ -13,7 +13,7 @@ The main menu is a bar across the top. In the mail list and the contacts on wide
 screens it also holds the search. Phones have the sections at the bottom, and an open
 message has its main actions there (`phone.js` and `../src/_phone.less`). On the compose page the button for
 formatted text is there too, because Elastic's bar above the text would cover its first
-line. Every view has the site's icon at the top left. The arrow that opens a conversation is
+line. Every view has the site's icon at the top left, which opens the inbox. The arrow that opens a conversation is
 at the right of its row, so that the tiles can start at the edge.
 
 In dark mode, formatted messages with only black text on white are shown on the dark

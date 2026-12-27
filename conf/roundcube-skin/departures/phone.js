@@ -3,6 +3,7 @@
  *
  * Adds a bar for the main sections at the bottom, the main actions below an open
  * message, and a way out of the compose page. src/_phone.less shows them on phones only.
+ * Also makes the site's icon a link to the inbox, on all screens.
  */
 document.addEventListener('DOMContentLoaded', function () {
     var root = document.documentElement,
@@ -68,17 +69,44 @@ document.addEventListener('DOMContentLoaded', function () {
     }));
     layout.append(tabs);
 
-    // The icon of the site at the top left of every view
+    // The icon of the site at the top left of every view opens the inbox. Roundcube's own
+    // command asks first if a message that is being written has not been saved.
     var logo = document.getElementById('logo');
+
+    function inbox_link(image) {
+        var link = document.createElement('a');
+
+        link.className = 'inbox-link';
+        link.href = rcmail.get_task_url('mail') + '&_mbox=INBOX';
+        link.title = german ? 'Posteingang' : 'Inbox';
+        link.setAttribute('aria-label', link.title);
+        link.append(image);
+        link.addEventListener('click', function (e) {
+            // With a modifier key the browser opens a new tab or window
+            if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && rcmail.commands.mail) {
+                e.preventDefault();
+                rcmail.command('mail');
+            }
+        });
+
+        return link;
+    }
 
     if (logo) {
         document.querySelectorAll('#layout > div > .header').forEach(function (header) {
-            var image = document.createElement('img');
-            image.className = 'phone-logo';
+            var image = document.createElement('img'),
+                link;
+
             image.src = logo.src;
             image.alt = '';
-            header.prepend(image);
+            link = inbox_link(image);
+            link.classList.add('phone-logo');
+            header.prepend(link);
         });
+
+        var parent = logo.parentNode, next = logo.nextSibling;
+        parent.insertBefore(inbox_link(logo), next);
+        logo.alt = '';
     }
 
     // The name of the folder opens the list of folders
