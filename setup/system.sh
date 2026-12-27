@@ -263,6 +263,16 @@ APT::Periodic::Unattended-Upgrade "1";
 APT::Periodic::Verbose "0";
 EOF
 
+# Some updates, such as a new kernel, only take effect after a restart. Restart at night
+# when an update needs it, after the nightly tasks (see setup/management.sh) are done.
+# To turn this off on a box, set Automatic-Reboot to "false" in a file that sorts later,
+# such as /etc/apt/apt.conf.d/99local. Setup doesn't overwrite that one.
+
+cat > /etc/apt/apt.conf.d/52mailinabox-reboot <<EOF;
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+EOF
+
 # ### Firewall
 
 # Various virtualized environments like Docker and some VPSs don't provide #NODOC

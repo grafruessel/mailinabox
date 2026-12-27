@@ -23,6 +23,8 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * fail2ban also blocks slow password guessing: 50 wrong passwords from one address within a day, for mail programs, webmail, the control panel and ActiveSync. ActiveSync had no protection before.
 * Sending an X-Forwarded-For header no longer gets around the block on repeated failed webmail logins, and can no longer get someone else's address blocked.
 * The weekly usage report counts sent and received mail and mailbox logins again. It couldn't read the log format of Ubuntu 26.04 and Dovecot 2.4.
+* The box restarts at 04:30 when an installed Ubuntu update needs it, such as a new kernel.
+* The box emails the administrator when a new version of Roundcube, its CardDAV plugin or Nextcloud is out, because these don't update automatically.
 * No third-party package repositories are used, except packages.sury.org when an existing box's Nextcloud has to be upgraded.
 * Install it by cloning this fork, as the README describes. The upstream one-line installer (setup/bootstrap.sh) doesn't know Ubuntu 26.04.
 
