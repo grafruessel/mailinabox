@@ -96,6 +96,8 @@ Webmail uses a theme called Departures, with a light and a dark mode. It extends
 * Phones show more messages at once and have the site's icon at the top left of every view.
 * In dark mode, formatted messages with only black text have the dark background, and so has the editor. Messages with other colours stay on white ([#13](https://github.com/grafruessel/mailinabox/pull/13)).
 
+**Address books:** users can add address books of other services that support CardDAV under Settings, CardDAV. The Nextcloud address book is set up for everyone and isn't listed there. The server keeps a copy of the contacts, and the service's password encrypted with the user's mail password. After changing the mail password, enter the service's password there again. Contact photos that a service only links to, instead of sending them, aren't shown.
+
 **Privacy of logos:** the server fetches them and keeps them for 30 days, so the browser contacts no sender. The first message you see from a new domain makes the server contact that domain's website. It looks for a logo only if the message passed DMARC and isn't in the spam folder. A logo doesn't prove that a sender is honest.
 
 After raising the Roundcube version, rebuild the theme with `conf/roundcube-skin/build.sh <roundcube folder>` (needs Node.js) and commit the result. The [theme's README](../conf/roundcube-skin/departures/README.md) has the details and licenses.
