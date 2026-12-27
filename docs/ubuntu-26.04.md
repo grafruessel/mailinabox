@@ -58,6 +58,7 @@ Control panel and setup
 
 * The status checks accept DNSSEC and name servers run by an external DNS provider. A DS record that is really broken is still reported.
 * The `cryptography` library was updated because the old version has known vulnerabilities. A private key file it can't read no longer stops the certificate functions.
+* The control panel shows the same browser tab icon as webmail. Before, it had none of its own.
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 
 Mail encryption and reports

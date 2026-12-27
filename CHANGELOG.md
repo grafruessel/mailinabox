@@ -12,6 +12,7 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * The status checks accept a DNSSEC DS record that belongs to an external DNS provider, as long as the domain validates.
 * The status checks accept external nameservers for a domain whose MX record points to the box.
 * The control panel uses version 51.0.1 of the Python cryptography library instead of 37.0.2, which has known vulnerabilities. A private key file that the library can't read no longer stops the certificate functions.
+* The control panel shows the same browser tab icon as webmail.
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 * Webmail has its own skin, Departures, in the look of nikolai.blog. Roundcube's standard skin Elastic can still be chosen in webmail under Settings, Preferences, User Interface. Its mail list shows the first words of each message, which a small Roundcube plugin asks Dovecot for.
 * Webmail has a CardDAV page under Settings, where users can add address books of other services. The Nextcloud address book is still set up for everyone.
