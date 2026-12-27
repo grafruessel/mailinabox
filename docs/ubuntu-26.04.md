@@ -77,6 +77,7 @@ These changes are in [#7](https://github.com/grafruessel/mailinabox/pull/7).
 * **User database:** the file with password hashes and two-factor secrets can be read only by the programs that use it, not by every program on the box.
 * **Slow password guessing:** 50 wrong passwords from one address within a day lead to a one-hour block. Repeat blocks come sooner and last up to a day. Mail programs, webmail, the control panel and ActiveSync are counted separately. ActiveSync had no protection before.
 * **Webmail:** a forged `X-Forwarded-For` header can no longer avoid a block or get someone else's address blocked.
+* **Staying signed in to webmail:** with "Keep me logged in" ticked, a device stays signed in until webmail hasn't been opened on it for 30 days. The browser stores a random token instead of the encrypted password, and the token is replaced at each use. Signing out deletes it on the server, and changing the password makes it useless. An old token that turns up again signs the user's devices out, as it could be stolen. Running the setup, for example for an update, signs everyone out.
 
 To unblock an address:
 

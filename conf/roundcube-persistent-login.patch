@@ -1,0 +1,132 @@
+diff --git a/persistent_login.php b/persistent_login.php
+index ada4683..4497b8f 100644
+--- a/persistent_login.php
++++ b/persistent_login.php
+@@ -32,6 +32,9 @@ class persistent_login extends rcube_plugin
+ 	// using data from persisten cookie
+ 	private $original_action;
+ 
++	// true while a token from the cookie is used to log in.
++	private $token_login = false;
++
+ 	function init()
+ 	{
+ 		$rcmail = rcmail::get_instance();
+@@ -75,6 +78,7 @@ class persistent_login extends rcube_plugin
+ 		$this->add_hook('startup', array($this, 'startup'));
+ 		$this->add_hook('authenticate', array($this, 'authenticate'));
+ 		$this->add_hook('login_after', array($this, 'login_after'));
++		$this->add_hook('login_failed', array($this, 'login_failed'));
+ 		$this->add_hook('logout_after', array($this, 'logout_after'));
+ 	}
+ 
+@@ -111,6 +115,11 @@ class persistent_login extends rcube_plugin
+ 
+ 		$rcmail = rcmail::get_instance();
+ 
++		// a filled in login form takes precedence over the cookie.
++		if (isset($_POST['_user'])) {
++			return $args;
++		}
++
+ 		// use token mechanic to identify user.
+ 		if ($this->use_auth_tokens) {
+ 
+@@ -157,13 +166,9 @@ class persistent_login extends rcube_plugin
+ 				$args['abort'] = false;
+ 				$this->authenticate_args = $args;
+ 
+-				// remove token from db.
+-				$rcmail->get_dbh()->query(
+-					"DELETE FROM " . $rcmail->db->table_name($this->db_table_auth_tokens)
+-					." WHERE token = ? "
+-						." AND user_id = ?",
+-					$token_parts[1],
+-					$token_parts[0]);
++				// the token is replaced in login_after(), so that it survives
++				// when the mail server can't be reached.
++				$this->token_login = true;
+ 			}
+ 			else {
+ 				// seems like the token is invalid.
+@@ -223,8 +228,31 @@ class persistent_login extends rcube_plugin
+ 
+ 	function login_after($args)
+ 	{
++		// log in by form: the checkbox decides, not an old cookie.
++		if (isset($_POST['_user']) && self::is_persistent_cookie_available()) {
++			$this->remove_token();
++			if (rcube_utils::get_input_value('_ifpl', rcube_utils::INPUT_POST)) {
++				self::set_persistent_cookie();
++			}
++			else {
++				self::unset_persistent_cookie();
++			}
++		}
+ 		// update the already existing cookie (because of expiration time).
+-		if (self::is_persistent_cookie_available()) {
++		else if (self::is_persistent_cookie_available()) {
++			// let the old token expire in a minute instead of at once. a browser
++			// can send several requests with it at the same time, or miss our answer.
++			// without this, the second request would look like a stolen cookie.
++			if ($this->token_login) {
++				$rcmail = rcmail::get_instance();
++				$token_parts = explode('|', self::get_persistent_cookie());
++				$rcmail->get_dbh()->query(
++					"UPDATE " . $rcmail->db->table_name($this->db_table_auth_tokens)
++					." SET expires = " . $rcmail->db->now(60)
++					." WHERE token = ? AND user_id = ? AND expires > " . $rcmail->db->now(60),
++					$token_parts[1],
++					$token_parts[0]);
++			}
+ 			self::set_persistent_cookie();
+ 		}
+ 		// user just logged in by form and wants a cookie now.
+@@ -240,10 +268,34 @@ class persistent_login extends rcube_plugin
+ 		return $args;
+ 	}
+ 
++	function login_failed($args)
++	{
++		// the password was changed: the token is of no use anymore.
++		// keep it if only the mail server can't be reached.
++		if ($this->token_login && $args['code'] !== rcmail::ERROR_STORAGE) {
++			$this->remove_token();
++			self::unset_persistent_cookie();
++		}
++		return $args;
++	}
++
+ 	function logout_after($args)
++	{
++		$this->remove_token();
++
++		// delete the persistent token cookie.
++		self::unset_persistent_cookie();
++
++		return $args;
++	}
++
++	/**
++	 * removes the token in the cookie from the database.
++	 */
++	private function remove_token()
+ 	{
+ 		$rcmail = rcmail::get_instance();
+-		if ($this->use_auth_tokens) {
++		if ($this->use_auth_tokens && self::is_persistent_cookie_available()) {
+ 			// get user-id and token from cookie.
+ 			$cookie_data = self::get_persistent_cookie();
+ 			$token_parts = explode('|', $cookie_data);
+@@ -259,11 +311,6 @@ class persistent_login extends rcube_plugin
+ 					$token_parts[0]);
+ 			}
+ 		}
+-
+-		// delete the persistent token cookie.
+-		self::unset_persistent_cookie();
+-
+-		return $args;
+ 	}
+ 
+ 	///////////////////////////////////////////////////////////////////////////
