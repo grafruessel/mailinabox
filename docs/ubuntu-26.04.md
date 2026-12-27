@@ -78,10 +78,21 @@ These changes are in [#7](https://github.com/grafruessel/mailinabox/pull/7).
 * **Slow password guessing:** 50 wrong passwords from one address within a day lead to a one-hour block. Repeat blocks come sooner and last up to a day. Mail programs, webmail, the control panel and ActiveSync are counted separately. ActiveSync had no protection before.
 * **Webmail:** a forged `X-Forwarded-For` header can no longer avoid a block or get someone else's address blocked.
 * **Staying signed in to webmail:** with "Keep me logged in" ticked, a device stays signed in until webmail hasn't been opened on it for 30 days. The browser stores a random token instead of the encrypted password, and the token is replaced at each use. Signing out deletes it on the server, and changing the password makes it useless. An old token that turns up again signs the user's devices out, as it could be stolen. Running the setup, for example for an update, signs everyone out.
+* **Two-step login for webmail:** each user can turn it on in webmail under Settings, Two-step login. After the password, webmail then asks for a code from an authenticator app or for one of ten recovery codes, and answers nothing before that. Every device needs a code once, also those that were signed in already.
+	* Devices with "Keep me logged in" ticked aren't asked again until webmail hasn't been opened on them for 30 days. After running the setup they need the password, but no code. Signing out ends this.
+	* Wrong codes count towards the blocks above. After five in a row, webmail also stops accepting codes for that user for a minute, and longer after each further one, up to an hour.
+	* It protects webmail only. IMAP, SMTP, ActiveSync and Nextcloud still accept the password alone, so someone who knows it can still read the mail with a mail app. The control panel has a two-factor login of its own.
+	* The secrets are in `mail/roundcube-2fa` in the user data, readable by root and the web server's PHP only, and are part of the backup.
 
 To unblock an address:
 
 	$ sudo fail2ban-client unban <address>
+
+If someone is locked out of webmail's two-step login, run this in the folder you cloned:
+
+	$ sudo tools/webmail-2fa.sh list
+	$ sudo tools/webmail-2fa.sh unlock <email>   # after too many wrong codes
+	$ sudo tools/webmail-2fa.sh off <email>      # back to the password alone
 
 Webmail theme
 -------------
