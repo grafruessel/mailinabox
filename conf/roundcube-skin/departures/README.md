@@ -9,7 +9,7 @@ Roundcube team. All templates except the login page and the page layout are
 read from the installed Elastic, and so are all scripts except `timetable.js`,
 `phone.js` and `darkmail.js`.
 
-The main menu is a bar across the top. In the mail list and the contacts on wide
+The main menu is a bar across the top, with the settings as an icon on the right. In the mail list and the contacts on wide
 screens it also holds the search. Phones have the sections at the bottom, and an open
 message has its main actions there (`phone.js` and `../src/_phone.less`). On the compose page the button for
 formatted text is there too, because Elastic's bar above the text would cover its first

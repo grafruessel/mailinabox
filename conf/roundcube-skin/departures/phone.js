@@ -3,7 +3,8 @@
  *
  * Adds a bar for the main sections at the bottom, the main actions below an open
  * message, and a way out of the compose page. src/_phone.less shows them on phones only.
- * Also makes the site's icon a link to the inbox, on all screens.
+ * Also makes the site's icon a link to the inbox, and shows names in the menu only once,
+ * on all screens.
  */
 document.addEventListener('DOMContentLoaded', function () {
     var root = document.documentElement,
@@ -68,6 +69,16 @@ document.addEventListener('DOMContentLoaded', function () {
         $('a.task-menu-button').first().trigger('click');
     }));
     layout.append(tabs);
+
+    // The skin shows the name of an icon below it. Elastic adds a title on hover, which
+    // would show the name twice.
+    menu.addEventListener('mouseover', function (e) {
+        var link = e.target.closest('#taskmenu > a');
+
+        if (link) {
+            link.removeAttribute('title');
+        }
+    });
 
     // The icon of the site at the top left of every view opens the inbox. Roundcube's own
     // command asks first if a message that is being written has not been saved.

@@ -286,6 +286,16 @@ a.toolbar-button {
         }
     }
 
+    // The settings are with the icons on the right
+    #taskmenu a.settings {
+        .nb-icon-only();
+        margin-left: auto;
+
+        & + .special-buttons {
+            margin-left: 0;
+        }
+    }
+
     #taskmenu .special-buttons a {
         .nb-icon-only();
 

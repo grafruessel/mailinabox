@@ -278,6 +278,7 @@ html.dark-mode #layout-sidebar #directorylist {
     height: 40px;
     min-height: 40px;
     margin: 10px 10px 6px;
+    padding-right: 2px;
     border: 0;
     border-radius: 20px;
     background-color: @nb-surface;
@@ -286,15 +287,64 @@ html.dark-mode #layout-sidebar #directorylist {
         box-shadow: 0 0 0 2px @nb-yellow;
     }
 
-    form::before,
-    a::before {
+    form::before {
         height: 40px;
         line-height: 40px;
+    }
+
+    // Round buttons inside the round field
+    a {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        margin-right: 2px;
+        border-radius: 50%;
+        line-height: 32px;
+
+        &::before {
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+        }
+
+        &:hover,
+        &:focus {
+            background-color: @nb-line;
+        }
+    }
+}
+
+// Larger for a finger
+html.touch #layout-list .searchbar a {
+    &,
+    &::before {
+        width: 38px;
+        height: 38px;
+        line-height: 38px;
+    }
+
+    margin-right: 0;
+}
+
+// On a dark field
+.nb-search-dark() {
+    a:hover,
+    a:focus {
+        background-color: @nb-dark-line;
+    }
+
+    a.selected {
+        color: @nb-yellow;
+    }
+
+    a:focus-visible {
+        outline-color: #fff !important;
     }
 }
 
 html.dark-mode #layout-list .searchbar {
     background-color: @nb-dark-surface;
+    .nb-search-dark();
 }
 
 /*** Page controls: together on the right ***/
@@ -340,8 +390,8 @@ html.dark-mode #layout-list .searchbar {
             position: fixed;
             z-index: 3;
             top: ((@nb-bar-height - 40px) / 2);
-            left: 40rem;
-            right: 13rem;
+            left: 30rem;
+            right: 16rem;
             max-width: 46rem;
             margin: 0 auto;
             background-color: @nb-tile;
@@ -355,6 +405,8 @@ html.dark-mode #layout-list .searchbar {
             input::placeholder {
                 color: @nb-board-muted;
             }
+
+            .nb-search-dark();
         }
 
         // No message open: the list has the whole width
