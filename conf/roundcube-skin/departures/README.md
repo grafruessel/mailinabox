@@ -9,9 +9,9 @@ Roundcube team. All templates except the login page and the page layout are
 read from the installed Elastic, and so are all scripts except `timetable.js`,
 `phone.js` and `darkmail.js`.
 
-The main menu is a bar across the top. In the mail list on wide screens it also holds
-the search. Phones have the sections at the bottom, and an open message has its main
-actions there (`phone.js` and `../src/_phone.less`). On the compose page the button for
+The main menu is a bar across the top. In the mail list and the contacts on wide
+screens it also holds the search. Phones have the sections at the bottom, and an open
+message has its main actions there (`phone.js` and `../src/_phone.less`). On the compose page the button for
 formatted text is there too, because Elastic's bar above the text would cover its first
 line. Every view has the site's icon at the top left. The arrow that opens a conversation is
 at the right of its row, so that the tiles can start at the edge.
@@ -32,6 +32,12 @@ icon. The server fetches logos and keeps them for 30 days, so the browser contac
 sender. It looks only for the registered domain, only if the message passed DMARC here,
 and not in the spam folder. A logo doesn't prove that a sender is honest: anyone can put
 any logo on a domain of their own.
+
+The contacts have the same list, with name, company, address and phone number. The plugin
+`../contact_list` sends what Roundcube's own list lacks, including photos, but only photos that
+are stored in the contact. It also hides Roundcube's "Personal Addresses" while they are empty
+and there is another address book to write to, and lists the address books that users added
+themselves first, so that new contacts go there.
 
 The icons are Phosphor Icons, placed at the character codes that Elastic uses for
 Font Awesome, so no other stylesheet has to change. `../build-icons.py` has the list

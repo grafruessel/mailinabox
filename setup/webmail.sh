@@ -121,6 +121,12 @@ mkdir -p /var/cache/roundcube-sender-pictures
 chown www-data:www-data /var/cache/roundcube-sender-pictures
 chmod 700 /var/cache/roundcube-sender-pictures
 
+# Install our plugin that gives the skin company, phone number and photo of each contact, and
+# hides Roundcube's own address book while it's empty.
+rm -rf ${RCM_PLUGIN_DIR}/contact_list
+cp -r conf/roundcube-skin/contact_list ${RCM_PLUGIN_DIR}/contact_list
+chmod -R u=rwX,go=rX ${RCM_PLUGIN_DIR}/contact_list
+
 # ### Configuring Roundcube
 
 # Generate a secret key of PHP-string-safe characters appropriate
@@ -160,7 +166,7 @@ cat > $RCM_CONFIG <<EOF;
 \$config['product_name'] = '$PRIMARY_HOSTNAME Webmail';
 \$config['cipher_method'] = 'AES-256-CBC'; # persistent login cookie and potentially other things
 \$config['des_key'] = '$SECRET_KEY'; # 37 characters -> ~256 bits for AES-256, see above
-\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview', 'sender_pictures');
+\$config['plugins'] = array('html5_notifier', 'archive', 'zipdownload', 'password', 'managesieve', 'jqueryui', 'persistent_login', 'carddav', 'message_preview', 'sender_pictures', 'contact_list'); # contact_list must come after carddav
 \$config['sender_pictures_server'] = '$PRIMARY_HOSTNAME'; # whose DMARC results to trust
 \$config['sender_pictures_cache'] = '/var/cache/roundcube-sender-pictures';
 \$config['skin'] = 'departures';

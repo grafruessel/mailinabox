@@ -24,7 +24,7 @@ done
 # Roundcube resolves the stylesheet next to the template that links it, so the
 # skin needs its own copy of the layout template. It also loads our scripts.
 mkdir -p departures/templates/includes
-sed 's#^</head>#\t<roundcube:if condition="env:task == '"'mail'"' \&\& !env:framed" />\n\t\t<script src="/timetable.js"></script>\n\t<roundcube:endif />\n\t<roundcube:if condition="!env:framed \&\& env:action != '"'print'"'" />\n\t\t<script src="/phone.js"></script>\n\t<roundcube:endif />\n\t<roundcube:if condition="env:action != '"'print'"'" />\n\t\t<script src="/darkmail.js"></script>\n\t<roundcube:endif />\n</head>#' \
+sed 's#^</head>#\t<roundcube:if condition="(env:task == '"'mail'"' || env:task == '"'addressbook'"') \&\& !env:framed" />\n\t\t<script src="/timetable.js"></script>\n\t<roundcube:endif />\n\t<roundcube:if condition="!env:framed \&\& env:action != '"'print'"'" />\n\t\t<script src="/phone.js"></script>\n\t<roundcube:endif />\n\t<roundcube:if condition="env:action != '"'print'"'" />\n\t\t<script src="/darkmail.js"></script>\n\t<roundcube:endif />\n</head>#' \
 	"$elastic/templates/includes/layout.html" > departures/templates/includes/layout.html
 grep -q timetable.js departures/templates/includes/layout.html
 grep -q phone.js departures/templates/includes/layout.html

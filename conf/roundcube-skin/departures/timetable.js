@@ -1,15 +1,17 @@
 /**
- * Departures skin: the mail list.
+ * Departures skin: the mail list and the list of contacts.
  *
  * Adds a tile with the sender's picture or first letter and the first words of the message to each row, and two
  * buttons to the menu of a row. On wide screens the list takes the whole width
- * until a message is selected. The layout is in src/_timetable.less.
+ * until a message is selected. Contacts have the same list, with a photo or letter,
+ * company, address and phone number. The layout is in src/_timetable.less.
  */
 document.addEventListener('DOMContentLoaded', function () {
     var root = document.documentElement,
-        frame = document.getElementById('messagecontframe');
+        contacts = !!document.getElementById('contacts-table'),
+        frame = document.getElementById(contacts ? 'contact-frame' : 'messagecontframe');
 
-    if (!window.rcmail || !frame || !document.getElementById('messagelist')) {
+    if (!window.rcmail || !frame || !(contacts || document.getElementById('messagelist'))) {
         return;
     }
 
@@ -87,8 +89,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function add_tile(cell, name) {
+        var letter = name.match(/[\p{L}\p{N}]/u),
+            tile = span('tile', letter ? letter[0].toUpperCase() : '?');
+
+        tile.setAttribute('aria-hidden', 'true');
+        cell.prepend(tile);
+        return tile;
+    }
+
     // Row contents. Text from messages is only ever set as text, never as HTML.
     rcmail.addEventListener('insertrow', function (e) {
+        if (contacts) {
+            fill_contact(e.cid);
+            return;
+        }
+
         var cell = e.row.obj && e.row.obj.querySelector('td.subject'),
             sender = cell && cell.querySelector('.fromto');
 
@@ -96,18 +112,84 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        var letter = sender.textContent.match(/[\p{L}\p{N}]/u),
-            tile = span('tile', letter ? letter[0].toUpperCase() : '?'),
+        var tile = add_tile(cell, sender.textContent),
             message = rcmail.env.messages[e.uid],
             flags = (message && message.flags) || {};
 
-        tile.setAttribute('aria-hidden', 'true');
-        cell.prepend(tile);
         if (flags.picture) {
             add_picture(tile, flags.picture);
         }
         cell.append(span('preview', flags.preview || ''));
     });
+
+    // Contacts: Roundcube sends name and address. The plugin contact_list has the rest,
+    // which is asked for once for all new rows.
+    var new_contacts = [], contacts_timer;
+
+    function contact_cell(cid) {
+        var row = rcmail.contact_list.rows[cid];
+        return row && row.obj.querySelector('td.name');
+    }
+
+    function fill_contact(cid) {
+        var cell = contact_cell(cid),
+            data = rcmail.contact_list.data[cid] || {};
+
+        if (!cell || cell.querySelector('.tile')) {
+            return;
+        }
+
+        var name = span('name', cell.textContent);
+        cell.replaceChildren(name, span('company', ''), span('email', ''), span('phone', ''));
+        add_tile(cell, name.textContent);
+        show_contact(cell, { email: data.email });
+
+        if (data._type !== 'group') {
+            new_contacts.push(cid);
+            clearTimeout(contacts_timer);
+            contacts_timer = setTimeout(ask_for_contacts, 20);
+        }
+    }
+
+    function show_contact(cell, details) {
+        var name = cell.querySelector('.name').textContent;
+
+        ['company', 'email', 'phone'].forEach(function (field) {
+            var text = details[field] || '';
+            // Without a name the contact is listed by its company or address
+            cell.querySelector('.' + field).textContent = text === name ? '' : text;
+        });
+
+        if (details.photo) {
+            add_picture(cell.querySelector('.tile'), details.photo);
+        }
+    }
+
+    function ask_for_contacts() {
+        rcmail.http_post('plugin.contact_details', { _source: rcmail.env.source || '', _cid: new_contacts.join(',') });
+        new_contacts = [];
+    }
+
+    if (contacts) {
+        rcmail.addEventListener('plugin.contact_details', function (response) {
+            if (response.source !== (rcmail.env.source || '')) {
+                return;
+            }
+            Object.keys(response.contacts).forEach(function (cid) {
+                var cell = contact_cell(cid);
+                if (cell && cell.querySelector('.tile')) {
+                    show_contact(cell, response.contacts[cid]);
+                }
+            });
+        });
+
+        // Saving a contact writes its name over the contents of the row
+        var update_contact_row = rcmail.update_contact_row;
+        rcmail.update_contact_row = function (cid, cols, newcid, source, data) {
+            update_contact_row.apply(rcmail, arguments);
+            [newcid || cid, (newcid || cid) + '-' + source].forEach(fill_contact);
+        };
+    }
 
     function message_open() {
         return root.classList.contains('message-open');
@@ -174,14 +256,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function update() {
-        var list = rcmail.message_list;
+        var list = rcmail.message_list || rcmail.contact_list;
         root.classList.toggle('message-open', frame_used() || !!(list && list.get_selection().length));
     }
 
     function close() {
+        var list = rcmail.message_list || rcmail.contact_list;
         rcmail.show_contentframe(false);
-        if (rcmail.message_list) {
-            rcmail.message_list.clear_selection();
+        if (list) {
+            list.clear_selection();
         }
         root.classList.remove('message-open');
     }
@@ -189,8 +272,21 @@ document.addEventListener('DOMContentLoaded', function () {
     frame.addEventListener('load', update);
 
     rcmail.addEventListener('init', function () {
-        if (rcmail.message_list) {
-            rcmail.message_list.addEventListener('select', update);
+        var list = rcmail.message_list || rcmail.contact_list;
+        if (list) {
+            list.addEventListener('select', update);
+        }
+
+        // Roundcube leaves a contact open after it was deleted
+        if (contacts) {
+            rcmail.addEventListener('listupdate', function () {
+                var selected = list.get_selection().some(function (cid) {
+                    return list.rows[cid];
+                });
+                if (!selected) {
+                    close();
+                }
+            });
         }
 
         $('#layout-content > .header .back-list-button').on('click', close);

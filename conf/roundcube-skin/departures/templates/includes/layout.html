@@ -39,7 +39,7 @@
 		} catch (e) { }
 		</script>
 	<roundcube:endif />
-	<roundcube:if condition="env:task == 'mail' && !env:framed" />
+	<roundcube:if condition="(env:task == 'mail' || env:task == 'addressbook') && !env:framed" />
 		<script src="/timetable.js"></script>
 	<roundcube:endif />
 	<roundcube:if condition="!env:framed && env:action != 'print'" />

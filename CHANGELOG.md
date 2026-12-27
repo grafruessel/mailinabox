@@ -15,6 +15,7 @@ This fork of version 78 installs on Ubuntu 26.04 only. It is based on the unmerg
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 * Webmail has its own skin, Departures, in the look of nikolai.blog. Roundcube's standard skin Elastic can still be chosen in webmail under Settings, Preferences, User Interface. Its mail list shows the first words of each message, which a small Roundcube plugin asks Dovecot for.
 * Webmail has a CardDAV page under Settings, where users can add address books of other services. The Nextcloud address book is still set up for everyone.
+* Webmail shows contacts in the same view as mail, with photo, company, address and phone number. Its "Personal Addresses" are hidden while they are empty and there is another address book to write to.
 * Incoming mail connections (ports 25, 465 and 587) no longer accept SHA-1 or SHA-224 signatures in the TLS 1.2 key exchange.
 * The box emails the administrator after a day on which a mail server or mail app could not connect because it only supports SHA-1 or SHA-224 signatures.
 * The database with the password hashes and two-factor secrets can only be read by the programs that use it, not by every user and program on the box.
