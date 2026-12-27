@@ -26,3 +26,6 @@ management/status_checks.py --show-changes  2>&1 | management/email_administrato
 
 # Tell the administrator about mail servers that could not connect because of outdated encryption.
 management/tls_failures.py 2>&1 | management/email_administrator.py "Mail Servers With Outdated Encryption"
+
+# Tell the administrator about new versions of the programs that Ubuntu doesn't update.
+management/update_notices.py 2>&1 | management/email_administrator.py "Updates Available"
