@@ -90,7 +90,7 @@ Webmail uses a theme called Departures, with a light and a dark mode. It extends
 * On wide screens the mail list fills the window until a message is opened. The back arrow or Escape returns to it ([#2](https://github.com/grafruessel/mailinabox/pull/2)).
 * The icons are Phosphor Icons ([#3](https://github.com/grafruessel/mailinabox/pull/3)).
 * The list shows the first words of each message, and pointing at a row shows archive, read/unread, flag and delete ([#4](https://github.com/grafruessel/mailinabox/pull/4)).
-* The menu is at the top. In the mail list on wide screens it also holds the search ([#8](https://github.com/grafruessel/mailinabox/pull/8)).
+* The menu is at the top, with the settings as an icon on the right. In the mail list on wide screens it also holds the search ([#8](https://github.com/grafruessel/mailinabox/pull/8)).
 * Senders have a picture: the photo from your address book, else the logo of their domain, else a letter.
 * Phones have the menu and the message actions at the bottom ([#9](https://github.com/grafruessel/mailinabox/pull/9)).
 * Phones show more messages at once and have the site's icon at the top left of every view.
