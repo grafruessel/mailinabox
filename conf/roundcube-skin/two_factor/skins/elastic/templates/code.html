@@ -1,0 +1,18 @@
+<roundcube:include file="includes/layout.html" />
+
+<h1 class="voice"><roundcube:object name="productname" /> <roundcube:label name="two_factor.title" /></h1>
+
+<div id="layout-content" class="selected no-navbar" role="main">
+	<div class="login-board two-factor">
+	<div class="login-brand">
+		<roundcube:object name="logo" src="/images/logo.svg" id="logo" alt="" />
+		<span><roundcube:object name="productname" /></span>
+	</div>
+	<div class="flap" aria-hidden="true"><i>C</i><i>O</i><i>D</i><i>E</i></div>
+	<div id="login-form">
+		<roundcube:object name="plugin.two_factor_form" />
+	</div>
+	</div>
+</div>
+
+<roundcube:include file="includes/footer.html" />
