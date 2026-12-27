@@ -1,8 +1,10 @@
 // Departures: phones (see departures/phone.js).
 
 @nb-tabs-height: 58px;
+@nb-phone-side: .75rem;
 
 #phone-tabs,
+.phone-logo,
 .phone-actions,
 .close-compose,
 #layout .content-frame-navigation .buttons a.attach,
@@ -106,8 +108,16 @@ html.touch {
         height: 56px;
         min-height: 56px;
         line-height: 56px;
-        padding: 0 .5rem;
+        padding: 0 .5rem 0 @nb-phone-side;
         border-bottom: 0;
+
+        .phone-logo {
+            display: block;
+            flex: none;
+            align-self: center;
+            width: 34px;
+            height: 34px;
+        }
 
         a.task-menu-button {
             display: none;
@@ -130,6 +140,15 @@ html.touch {
         font-size: 1.4rem;
     }
 
+    // The name of the folder opens the folders. This button is for screen readers.
+    #layout-list > .header:has(.opens-folders) a.back-sidebar-button.folders {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
     #layout-list > .header .opens-folders {
         flex: 0 1 auto;
         margin-right: auto !important;
@@ -146,7 +165,7 @@ html.touch {
     #layout-list > .searchbar {
         height: 44px;
         min-height: 44px;
-        margin: 0 1rem 8px;
+        margin: 0 @nb-phone-side 4px;
         border-radius: 22px;
 
         form::before,
@@ -159,8 +178,12 @@ html.touch {
     html.timetable .messagelist {
         td.subject {
             grid-template-columns: 46px minmax(0, 1fr) auto;
-            column-gap: .9rem;
-            padding: .8rem 1rem;
+            column-gap: .75rem;
+            padding: .5rem @nb-phone-side;
+
+            span {
+                line-height: 1.3;
+            }
 
             span.fromto,
             span.subject {
@@ -182,6 +205,41 @@ html.touch {
         tr.unread td.subject span.date {
             color: @nb-ink;
             font-weight: 600;
+        }
+
+        // The arrow of a conversation is at the right, so that no row needs a column for it
+        td.threads {
+            display: none;
+        }
+
+        tr.thread {
+            td.threads {
+                position: absolute;
+                z-index: 1; // above the flags
+                right: 0;
+                bottom: 0;
+                display: block;
+                width: 48px;
+                height: 34px;
+                padding: 0;
+                background: transparent;
+
+                div {
+                    height: 100%;
+
+                    &::before {
+                        width: 100%;
+                        height: 100%;
+                        margin: 0;
+                        line-height: 34px;
+                        text-align: center;
+                    }
+                }
+            }
+
+            td.subject span.preview {
+                padding-right: 2rem;
+            }
         }
     }
 
@@ -359,6 +417,13 @@ html.touch {
     body.action-compose {
         #layout-content > .header a.close-compose {
             display: block;
+        }
+
+        // No room for the title next to Send
+        @media (max-width: 359px) {
+            #layout-content > .header .header-title {
+                visibility: hidden;
+            }
         }
 
         // Send is at the top, where the keyboard doesn't cover it

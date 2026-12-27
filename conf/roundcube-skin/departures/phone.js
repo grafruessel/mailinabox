@@ -68,6 +68,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }));
     layout.append(tabs);
 
+    // The icon of the site at the top left of every view
+    var logo = document.getElementById('logo');
+
+    if (logo) {
+        document.querySelectorAll('#layout > div > .header').forEach(function (header) {
+            var image = document.createElement('img');
+            image.className = 'phone-logo';
+            image.src = logo.src;
+            image.alt = '';
+            header.prepend(image);
+        });
+    }
+
     // The name of the folder opens the list of folders
     var folders = document.querySelector('#layout-list > .header .back-sidebar-button.folders'),
         title = document.querySelector('#layout-list > .header .header-title');
@@ -82,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (rcmail.env.task === 'mail' && rcmail.env.action === 'compose') {
-        document.querySelector('#layout-content > .header').prepend(
+        document.querySelector('#layout-content > .header .task-menu-button').before(
             button('button icon cancel close-compose', close, function () {
                 rcmail.command('list');
             })
