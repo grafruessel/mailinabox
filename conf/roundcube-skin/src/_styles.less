@@ -168,6 +168,16 @@ a.toolbar-button {
             line-height: 40px;
             margin-right: .75rem;
 
+            .inbox-link {
+                display: block !important; // Elastic hides links here
+                border-radius: 8px;
+
+                &:focus-visible {
+                    outline: 2px solid #fff;
+                    outline-offset: 2px;
+                }
+            }
+
             img#logo {
                 display: block;
                 width: 40px;
@@ -632,6 +642,13 @@ html.dark-mode .message-htmlpart.dark-mail {
 
     &::before {
         font-family: "Icons Filled", Icons;
+    }
+}
+
+// The bar at the top has this button already, except on phones
+@media screen and (min-width: (@screen-width-xs + 1px)) {
+    .floating-action-buttons a.compose {
+        display: none !important;
     }
 }
 

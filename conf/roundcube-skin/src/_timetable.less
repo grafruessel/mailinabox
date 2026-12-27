@@ -318,6 +318,13 @@ html.dark-mode #layout-list .searchbar {
 
 /*** Wide screens. Smaller ones keep Elastic's one-column views. ***/
 
+// Here Elastic places the flags over the row, so their background would cover the date
+@media screen and (max-width: @screen-width-medium) {
+    html.touch.timetable .messagelist tr.selected td.flags {
+        background-color: transparent !important;
+    }
+}
+
 @media screen and (min-width: (@screen-width-medium + 1px)) {
     html.timetable {
         // The arrow that brings the full list back
