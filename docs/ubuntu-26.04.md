@@ -32,11 +32,15 @@ Start with a fresh Ubuntu 26.04 server. The official one-line installer doesn't 
 Update
 ------
 
-Ubuntu's own packages update automatically. Roundcube, Nextcloud, Z-Push and the control panel change only when you update the fork and run setup again. In the folder you cloned:
+Ubuntu's own packages update automatically. If an update needs a restart, such as a new kernel, the box restarts at 04:30 and is offline for a few minutes. To turn that off, put `Unattended-Upgrade::Automatic-Reboot "false";` in `/etc/apt/apt.conf.d/99local`.
+
+Roundcube, Nextcloud, Z-Push and the control panel change only when you update the fork and run setup again. In the folder you cloned:
 
 	$ git fetch origin main
 	$ git merge --ff-only FETCH_HEAD
 	$ sudo setup/start.sh
+
+The box emails the administrator when a new version of Roundcube, its CardDAV plugin or Nextcloud is out, and again every Monday until it is installed. Before you update, the new version has to be raised in the fork. For the check, the box asks api.github.com for the list of releases every night. To see all available updates now, run `sudo management/update_notices.py --all`. New versions of Z-Push aren't checked.
 
 Mail may pause briefly while setup runs. Don't follow the upgrade instructions that the control panel links to, because they are for the official version.
 
