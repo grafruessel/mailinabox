@@ -15,6 +15,9 @@ if [ "$(date "+%u")" -eq 1 ]; then
     management/mail_log.py -t week | management/email_administrator.py "Mail-in-a-Box Usage Report"
 fi
 
+# Save yesterday's mail totals for the control panel's start page, before the log is deleted.
+management/mail_stats.py --save 2>&1 | management/email_administrator.py "Mail Statistics Problem"
+
 # Take a backup.
 management/backup.py 2>&1 | management/email_administrator.py "Backup Status"
 

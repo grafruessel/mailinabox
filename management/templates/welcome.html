@@ -1,16 +1,303 @@
 <style>
-  .title {
-    margin: 1em;
-    text-align: center;
-  }
+#panel_welcome .board { margin: 0 calc(50% - 50vw); padding: 36px calc(50vw - 50%) 32px; background: var(--board); color: #fff; }
+html { overflow-x: clip; }
+#stats-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+#stats-head h1 { margin: 0; color: #fff; font-size: 44px; }
+#stats-head p { margin: 4px 0 0; color: var(--board-muted); }
+#stats-periods { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--tile); }
+#stats-periods button { padding: 5px 16px; border: 0; border-radius: 5px; background: none; color: var(--board-muted); font: 600 18px/28px var(--cond); }
+#stats-periods button:hover { color: #fff; }
+#stats-periods button[aria-pressed=true] { background: var(--yellow); color: #141414; }
 
-  .subtitle {
-    margin: 2em;
-    text-align: center;
-  }
+#stats-kpis { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 28px 20px; margin: 32px 0 36px; }
+#stats-kpis dt { margin-bottom: 8px; color: #fff; font: 600 18px var(--cond); }
+#stats-kpis dd p { margin: 8px 0 0; color: var(--board-muted); font-size: 14px; line-height: 1.4; }
+@media (max-width: 1199px) { #stats-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 767px) { #stats-kpis { grid-template-columns: repeat(2, 1fr); gap: 24px 12px; } .flaps span { font-size: 36px; } }
+
+.stats-legend { display: flex; gap: 20px; margin: 0 0 8px; color: var(--board-muted); font-size: 14px; }
+.stats-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
+#stats-chart { position: relative; }
+#stats-chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+#stats-chart text { fill: var(--board-muted); font: 13px var(--text); font-variant-numeric: tabular-nums; }
+#stats-chart .slot:hover .hit, #stats-chart .slot:focus .hit { fill: #fff; fill-opacity: .08; }
+#stats-chart .slot:focus { outline: none !important; }
+#stats-chart .slot:focus-visible .hit { stroke: var(--yellow); stroke-width: 2; }
+#stats-tip { position: absolute; top: 0; z-index: 5; padding: 8px 12px; border-radius: 6px; background: #fff; color: #141414; font-size: 14px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+#stats-tip b { font: 600 17px var(--cond); }
+#stats-tip i { display: inline-block; width: 12px; height: 4px; margin-right: 6px; border-radius: 2px; vertical-align: 3px; }
+#panel_welcome details { margin-top: 14px; color: var(--board-muted); font-size: 14px; }
+#panel_welcome summary { display: inline-block; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#panel_welcome details div { max-height: 320px; overflow: auto; }
+#panel_welcome details table { margin-top: 10px; font-variant-numeric: tabular-nums; }
+#panel_welcome details th, #panel_welcome details td { padding: 4px 24px 4px 0; text-align: right; }
+#panel_welcome details th:first-child { text-align: left; }
+
+.stats-lists { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.stats-lists > section { min-width: 0; }
+.stats-lists h2 { margin: 40px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--rule); font-size: 30px; }
+.stats-lists table { width: 100%; table-layout: fixed; }
+.stats-lists td, .stats-lists th { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.stats-lists thead th { padding: 8px 0 6px; color: var(--muted); font: 500 15px var(--cond); }
+.stats-lists td:first-child { overflow: hidden; padding-right: 16px; text-overflow: ellipsis; }
+.stats-lists td.one-line { white-space: nowrap; }
+.stats-lists .num { width: 84px; text-align: right; font: 600 18px/24px var(--cond); font-variant-numeric: tabular-nums; }
+.stats-lists thead .num { font: 500 15px var(--cond); }
+.stats-lists small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.stats-lists p.empty { margin: 12px 0 0; color: var(--muted); }
+.stats-lists .wide { grid-column: 1 / -1; }
+#stats-note { margin: 32px 0 0; color: var(--muted); }
+@media (max-width: 767px) { .stats-lists { grid-template-columns: 1fr; } .stats-lists .num { width: 68px; } #stats-head h1 { font-size: 36px; } }
 </style>
 
-<h1 class="title">{{hostname}}</h1>
+<div class="board">
+  <div id="stats-head">
+    <div>
+      <h1 id="stats-title">{{hostname}}</h1>
+      <p id="stats-today">&nbsp;</p>
+    </div>
+    <div id="stats-periods" role="group" aria-label="Period" hidden>
+      <button type="button" data-period="week">Week</button>
+      <button type="button" data-period="month">4 weeks</button>
+      <button type="button" data-period="year">Year</button>
+    </div>
+  </div>
+  <div id="stats-board" hidden>
+    <dl id="stats-kpis"></dl>
+    <p class="stats-legend"><span><i style="background: #fec600"></i>Received</span><span><i style="background: #f3f3f0"></i>Sent</span></p>
+    <div id="stats-chart"></div>
+    <details><summary>Show the numbers as a table</summary><div><table id="stats-table"></table></div></details>
+  </div>
+</div>
 
-<p class="subtitle">Welcome to your Mail-in-a-Box control panel.</p>
+<div id="stats-body" hidden>
+  <div class="stats-lists">
+    <section data-list="senders"><h2>Top senders</h2></section>
+    <section data-list="recipients"><h2>Top recipients</h2></section>
+    <section data-list="reasons"><h2>Why mail was blocked</h2></section>
+    <section data-list="failures"><h2>Could not be delivered</h2></section>
+    <section data-list="mailboxes" class="wide"><h2>Mailboxes</h2></section>
+  </div>
+  <p id="stats-note"></p>
+</div>
 
+<script>
+var stats = null;
+var stats_period = "week";
+
+function show_welcome() {
+  // Only administrators may see the statistics. Asking for them would log others out.
+  if (!api_credentials || (api_credentials.privileges || []).indexOf("admin") == -1) {
+    $('#stats-periods, #stats-board, #stats-body').prop('hidden', true);
+    $('#stats-title').text({{hostname|tojson}});
+    $('#stats-today').text("Welcome to your mail server.");
+    return;
+  }
+  api("/mail/statistics", "GET", { }, function(r) {
+    stats = r;
+    $('#stats-periods, #stats-board').prop('hidden', false);
+    render_stats();
+  });
+}
+
+function stats_number(n) { return n.toLocaleString("en-US"); }
+function stats_plural(n, word) { return stats_number(n) + " " + word + (n == 1 ? "" : "s"); }
+
+// Dates without a time are local days, not midnight in London.
+function stats_date(iso, options) {
+  return new Date(iso.length == 10 ? iso + "T12:00" : iso).toLocaleDateString("en-GB", options || { day: "numeric", month: "short" });
+}
+
+function stats_percent(part, whole) {
+  if (!whole) return "–";
+  // Only say 100% if it is all of them.
+  var p = Math.round(1000 * part / whole) / 10;
+  if (p == 100 && part < whole) p = 99.9;
+  return p.toLocaleString("en-US") + "%";
+}
+
+function render_stats() {
+  var p = stats[stats_period], t = p.totals, before = p.previous;
+  var unit = { week: "week", month: "4 weeks" }[stats_period];
+
+  $('#stats-periods button').each(function() {
+    $(this).attr('aria-pressed', String($(this).attr('data-period') == stats_period));
+  });
+  $('#stats-title').text({ week: "Last 7 days", month: "Last 4 weeks", year: "Last 12 months" }[stats_period]);
+  $('#stats-today').text("Today so far: " + stats_number(stats.today.received) + " received, " + stats_number(stats.today.sent) + " sent, " + stats_number(stats.today.blocked) + " blocked");
+
+  function compared(key) {
+    if (!before) return "";
+    var diff = t[key] - before[key];
+    if (diff == 0) return "Same as the " + unit + " before";
+    return (diff > 0 ? "↑ " : "↓ ") + stats_number(Math.abs(diff)) + (diff > 0 ? " more" : " fewer") + " than the " + unit + " before";
+  }
+
+  var tried = t.delivered + t.failed;
+  $('#stats-kpis').empty();
+  [
+    ["Received", stats_number(t.received), compared("received")],
+    ["Sent", stats_number(t.sent), compared("sent")],
+    ["Delivered", stats_percent(t.delivered, tried), tried ? stats_number(t.delivered) + " of " + stats_plural(tried, "recipient") : "No mail sent"],
+    ["Blocked", stats_number(t.blocked), compared("blocked") || "Refused before delivery"],
+    ["Spam", stats_percent(t.spam, t.received), stats_number(t.spam) + " put in the Spam folder"],
+    ["Encrypted", stats_percent(t.encrypted, t.incoming), t.incoming ? "of mail from other servers" : "No mail from other servers"]
+  ].forEach(function(kpi, i) {
+    var flaps = $('<div class="flaps" role="img"/>').attr('aria-label', kpi[1]).toggleClass('lit', i == 0);
+    kpi[1].split("").forEach(function(c) { flaps.append($('<span aria-hidden="true"/>').toggleClass('narrow', c == "." || c == ",").text(c)); });
+    $('#stats-kpis').append($('<div/>').append($('<dt/>').text(kpi[0]), $('<dd/>').append(flaps, $('<p/>').text(kpi[2]))));
+  });
+
+  render_stats_chart(p);
+
+  $('#stats-body').prop('hidden', false);
+  $('.stats-lists').prop('hidden', stats_period == "year").css('display', stats_period == "year" ? "none" : "");
+  if (stats_period != "year") {
+    stats_list("senders", p.senders, "No mail received", true);
+    stats_list("recipients", p.recipients, "No mail sent", true);
+    stats_list("reasons", p.reasons, "Nothing was blocked", false);
+    render_stats_failures(p);
+    render_stats_mailboxes(p);
+  }
+
+  var range = stats_date(p.from, { day: "numeric", month: "long", year: "numeric" }) + " to " + stats_date(p.to, { day: "numeric", month: "long", year: "numeric" });
+  var note = "Period: " + range + ", without today.";
+  if (stats.first > p.from) note += " Counted since " + stats_date(stats.first, { day: "numeric", month: "long", year: "numeric" }) + ".";
+  if (stats_period == "year") note += " Senders and recipients are only listed for the last 4 weeks, because the server deletes its mail log after that.";
+  else note += " Top senders leave out spam. Newsletters are listed under their domain.";
+  $('#stats-note').text(note);
+}
+
+function stats_section(name) {
+  var section = $('.stats-lists [data-list=' + name + ']');
+  section.find('table, p').remove();
+  return section;
+}
+
+function stats_list(name, rows, empty, one_line) {
+  var section = stats_section(name);
+  if (!rows.length) return section.append($('<p class="empty"/>').text(empty + " in this period."));
+  var table = $('<table/>').appendTo(section);
+  rows.forEach(function(row) {
+    $('<tr/>').append(
+      $('<td/>').toggleClass('one-line', one_line).attr('title', row[0]).text(row[0]),
+      $('<td class="num"/>').text(stats_number(row[1]))
+    ).appendTo(table);
+  });
+}
+
+function render_stats_failures(p) {
+  var section = stats_section("failures");
+  if (!p.failures.length) return section.append($('<p class="empty"/>').text("Everything was delivered in this period."));
+  var table = $('<table/>').appendTo(section);
+  p.failures.forEach(function(f) {
+    $('<tr/>').append(
+      $('<td/>').text(f.recipient).append($('<small/>').text(f.reason)),
+      $('<td class="num"/>').text(stats_date(f.time))
+    ).appendTo(table);
+  });
+}
+
+function render_stats_mailboxes(p) {
+  var section = stats_section("mailboxes");
+  var table = $('<table><thead><tr><th scope="col">Address</th><th scope="col" class="num">Received</th><th scope="col" class="num">Sent</th><th scope="col" class="num">Size</th></tr></thead></table>').appendTo(section);
+  Object.keys(stats.mailbox_sizes).sort().forEach(function(email) {
+    var m = p.mailboxes[email.toLowerCase()] || { received: 0, sent: 0 };
+    var size = stats.mailbox_sizes[email];
+    $('<tr/>').append(
+      $('<td/>').css('overflow-wrap', 'anywhere').text(email),
+      $('<td class="num"/>').text(stats_number(m.received)),
+      $('<td class="num"/>').text(stats_number(m.sent)),
+      $('<td class="num"/>').text(size == "?" ? "–" : size)
+    ).appendTo(table);
+  });
+  var gb = function(n) { return Math.round(n / 1e9).toLocaleString("en-US") + " GB"; };
+  section.append($('<p class="empty"/>').text(gb(stats.disk.free) + " of " + gb(stats.disk.total) + " on the server are free."));
+}
+
+function render_stats_chart(p) {
+  var monthly = stats_period == "year";
+  var label = monthly ? { month: "short" } : stats_period == "week" ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "short" };
+  var full = monthly ? { month: "long", year: "numeric" } : { weekday: "long", day: "numeric", month: "long" };
+  var series = [["Received", "received", "#fec600"], ["Sent", "sent", "#f3f3f0"]];
+
+  // The table with the same numbers.
+  var table = $('#stats-table').empty();
+  var head = $('<tr/>').appendTo($('<thead/>').appendTo(table));
+  [monthly ? "Month" : "Day", "Received", "Spam", "Sent", "Blocked"].forEach(function(h) { head.append($('<th scope="col"/>').text(h)); });
+  p.series.forEach(function(d) {
+    var row = $('<tr/>').append($('<th scope="row"/>').text(stats_date(d.date, full))).appendTo(table);
+    ["received", "spam", "sent", "blocked"].forEach(function(k) { row.append($('<td/>').text(d.known ? stats_number(d[k]) : "–")); });
+  });
+
+  // Draw at the size on the screen, so that the text isn't scaled.
+  var box = $('#stats-chart').empty();
+  var width = box.width(), height = 220, left = 44, bottom = 26, top = 10;
+  var most = Math.max.apply(null, p.series.map(function(d) { return Math.max(d.received, d.sent); }));
+  var step = Math.pow(10, Math.floor(Math.log10(Math.max(most, 4) / 4)));
+  step = [1, 2, 5, 10].map(function(f) { return f * step; }).filter(function(s) { return s >= 1 && s * 4 >= most; })[0] || 1;
+  var ticks = Math.max(1, Math.ceil(most / step)), max = ticks * step;
+  var plot = height - top - bottom;
+  var y = function(v) { return top + plot - plot * v / max; };
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var svg = el("svg", { viewBox: "0 0 " + width + " " + height, role: "group", "aria-label": "Received and sent mail per " + (monthly ? "month" : "day") }, box[0]);
+  for (var i = 0; i <= ticks; i++) {
+    el("line", { x1: left, x2: width, y1: y(i * step), y2: y(i * step), stroke: i ? "#333331" : "#8a8a85" }, svg);
+    el("text", { x: left - 10, y: y(i * step) + 4, "text-anchor": "end" }, svg).textContent = stats_number(i * step);
+  }
+
+  var slot = (width - left) / p.series.length;
+  var bar = Math.max(2, Math.min(24, (slot - 2) * .36));
+  var every = Math.ceil((stats_period == "month" ? 58 : 44) / slot);
+  var tip = $('<div id="stats-tip" aria-hidden="true"/>').hide().appendTo(box);
+
+  p.series.forEach(function(d, i) {
+    var x = left + slot * i, text = d.known ? "" : "not counted yet";
+    var g = el("g", { "class": "slot", tabindex: 0, role: "img" }, svg);
+    el("rect", { "class": "hit", x: x, y: top, width: slot, height: plot, fill: "transparent" }, g);
+    series.forEach(function(s, k) {
+      var v = d[s[1]], h = plot * v / max, r = Math.min(4, bar / 2, h);
+      var bx = x + slot / 2 + (k ? 1 : -1 - bar);
+      if (d.known) text += (k ? ", " : "") + stats_number(v) + " " + s[0].toLowerCase();
+      if (h > 0) el("path", { fill: s[2], d: "M" + bx + " " + y(0) + "v" + (r - h) + "q0 " + -r + " " + r + " " + -r + "h" + (bar - 2 * r) + "q" + r + " 0 " + r + " " + r + "v" + (h - r) + "z" }, g);
+    });
+    g.setAttribute("aria-label", stats_date(d.date, full) + ": " + text);
+    // Count from the right, so that the last day always has its label.
+    if ((p.series.length - 1 - i) % every == 0)
+      el("text", { x: x + slot / 2, y: height - 6, "text-anchor": "middle" }, svg).textContent = stats_date(d.date, label);
+
+    $(g).on('mouseenter focus', function() {
+      tip.empty().append($('<div/>').text(stats_date(d.date, full)));
+      if (!d.known) tip.append($('<div/>').text("Not counted yet"));
+      else series.forEach(function(s) {
+        tip.append($('<div/>').append($('<i/>').css('background', s[2] == "#f3f3f0" ? "#a9a9a3" : s[2]), $('<b/>').text(stats_number(d[s[1]])), document.createTextNode(" " + s[0].toLowerCase())));
+      });
+      tip.show();
+      var w = tip.outerWidth(), at = x + slot + 8;
+      tip.css('left', at + w > width ? Math.max(0, x - w - 8) : at);
+    }).on('mouseleave blur', function() { tip.hide(); });
+  });
+}
+
+// jQuery is loaded after this.
+document.addEventListener('DOMContentLoaded', function() {
+  $('#stats-periods button').click(function() {
+    stats_period = $(this).attr('data-period');
+    render_stats();
+  });
+
+  var resizing = null;
+  $(window).on('resize', function() {
+    clearTimeout(resizing);
+    resizing = setTimeout(function() {
+      if (stats && current_panel == "welcome") render_stats_chart(stats[stats_period]);
+    }, 150);
+  });
+});
+</script>

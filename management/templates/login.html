@@ -1,13 +1,8 @@
 <style>
-  .title {
-    margin: 1em;
-    text-align: center;
-  }
-
-  .subtitle {
-    margin: 2em;
-    text-align: center;
-  }
+  #panel_login .board { margin: 0 calc(50% - 50vw) 40px; padding: 40px calc(50vw - 50%) 32px; background: var(--board); }
+  #panel_login .flaps { flex-wrap: wrap; justify-content: center; margin: 0; row-gap: 6px; }
+  #panel_login .flaps span { font-size: clamp(22px, 5.6vw, 60px); text-transform: uppercase; }
+  #panel_login .board p { margin: 20px 0 0; color: var(--board-muted); text-align: center; }
 
   .login {
     margin: 0 auto;
@@ -23,7 +18,10 @@
   }
 </style>
 
-<h1 class="title">{{hostname}}</h1>
+<div class="board">
+  <h1 class="flaps" aria-label="{{hostname}}">{% for c in hostname %}<span aria-hidden="true">{{c}}</span>{% endfor %}</h1>
+  <p>Log in to the control panel of your mail server.</p>
+</div>
 
 {% if no_users_exist or no_admins_exist %}
 <div class="row">
@@ -44,8 +42,6 @@ sudo management/cli.py user make-admin me@{{hostname}}</pre>
 </div>
 </div>
 {% endif %}
-
-<p class="subtitle">Log in here for your Mail-in-a-Box control panel.</p>
 
 <div class="login">
   <form id="loginForm" class="form-horizontal" role="form" onsubmit="do_login(); return false;" method="get">
@@ -79,7 +75,7 @@ sudo management/cli.py user make-admin me@{{hostname}}</pre>
     </div>
     <div class="form-group">
       <div class="col-sm-offset-3 col-sm-9">
-        <button type="submit" class="btn btn-default">Sign in</button>
+        <button type="submit" class="btn btn-primary">Sign in</button>
       </div>
     </div>
   </form>

@@ -63,6 +63,9 @@ Control panel and setup
 * The status checks accept DNSSEC and name servers run by an external DNS provider. A DS record that is really broken is still reported.
 * The `cryptography` library was updated because the old version has known vulnerabilities. A private key file it can't read no longer stops the certificate functions.
 * The control panel shows the same N icon as webmail in browser tabs and on the home screen of phones and tablets. Before, it had none of its own ([#22](https://github.com/grafruessel/mailinabox/pull/22)).
+* The control panel has the look of webmail, in light and dark, following the device's setting. On phones and tablets it uses the full width.
+* Its start page shows mail statistics for the last 7 days, 4 weeks and 12 months: messages received, sent and blocked, the share of spam, how many recipients could be reached, and how much mail arrived encrypted. For the 7 days and 4 weeks it also lists the top senders and recipients, why mail was blocked, what could not be delivered, and each mailbox. All of it comes from the mail log on the box, and nothing is sent elsewhere.
+* Ubuntu deletes the mail log after about four weeks. For longer periods, the box saves each day's totals every night in `mail/statistics.json` in its data folder, only numbers and no addresses.
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 
 Mail encryption and reports
