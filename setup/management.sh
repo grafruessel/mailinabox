@@ -89,6 +89,13 @@ rm -f /tmp/bootstrap.zip
 cp conf/roundcube-skin/departures/images/{favicon.ico,apple-touch-icon.png} $assets_dir/
 chmod 644 $assets_dir/{favicon.ico,apple-touch-icon.png}
 
+# It also has the webmail's look (management/templates/theme.css), so it needs the logo and the fonts.
+cp conf/roundcube-skin/departures/images/logo.svg $assets_dir/
+mkdir -p $assets_dir/fonts
+cp conf/roundcube-skin/departures/fonts/{barlow-*.woff2,OFL.txt} $assets_dir/fonts/
+chmod 755 $assets_dir/fonts
+chmod 644 $assets_dir/logo.svg $assets_dir/fonts/*
+
 # Create an init script to start the management daemon and keep it
 # running after a reboot.
 # Set a long timeout since some commands take a while to run, matching

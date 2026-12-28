@@ -13,85 +13,8 @@
         <link rel="apple-touch-icon" href="/admin/assets/apple-touch-icon.png">
         <link rel="stylesheet" href="/admin/assets/bootstrap/css/bootstrap.min.css">
         <style>
-            body {
-              overflow-y: scroll;
-              padding-bottom: 20px;
-            }
-
-            p {
-              margin-bottom: 1.25em;
-            }
-
-            h1, h2, h3, h4 {
-              font-family: sans-serif;
-              font-weight: bold;
-            }
-
-            h2 {
-              margin: 1em 0;
-            }
-
-            h3 {
-              font-size: 130%;
-              border-bottom: 1px solid black;
-              padding-bottom: 3px;
-              margin-bottom: 13px;
-              margin-top: 30px;
-            }
-            .panel-heading h3 {
-              border: none;
-              padding: 0;
-              margin: 0;
-            }
-
-            h4 {
-              font-size: 110%;
-              margin-bottom: 13px;
-              margin-top: 18px;
-            }
-            h4:first-child {
-              margin-top: 6px;
-            }
-
-            .admin_panel {
-              display: none;
-            }
-
-            table.table {
-              margin: 1.5em 0;
-            }
-
-            ol li {
-              margin-bottom: 1em;
-            }
-
-            .if-logged-in { display: none; }
-            .if-logged-in-admin { display: none; }
-
-      /* The below only gets used if it is supported */
-      @media (prefers-color-scheme: dark) {
-        /* Invert invert lightness but not hue */
-        html {
-          filter: invert(100%) hue-rotate(180deg);
-        }
-
-        /* Override Bootstrap theme here to give more contrast. The black turns to white by the filter. */
-        .form-control {
-          color: black !important;
-        }
-
-        /* Revert the invert for the navbar */
-        button, div.navbar {
-          filter: invert(100%) hue-rotate(180deg);
-        }
-
-        /* Revert the revert for the dropdowns */
-        ul.dropdown-menu {
-          filter: invert(100%) hue-rotate(180deg);
-        }
-      }
+{% include "theme.css" %}
         </style>
-        <link rel="stylesheet" href="/admin/assets/bootstrap/css/bootstrap-theme.min.css">
     </head>
     <body>
 
@@ -107,10 +30,11 @@
             <span class="icon-bar"></span>
             <span class="icon-bar"></span>
           </button>
-          <a class="navbar-brand" href="#">{{hostname}}</a>
+          <a class="navbar-brand" href="#welcome"><img src="/admin/assets/logo.svg" alt="" width="40" height="40"><span>{{hostname}}</span></a>
         </div>
         <div class="navbar-collapse collapse">
           <ul class="nav navbar-nav">
+            <li class="if-logged-in-admin"><a href="#welcome">Overview</a></li>
             <li class="dropdown if-logged-in-admin">
               <a href="#" class="dropdown-toggle" data-toggle="dropdown">System <b class="caret"></b></a>
               <ul class="dropdown-menu">
@@ -140,7 +64,7 @@
             <li><a href="#web" class="if-logged-in-admin">Web</a></li>
           </ul>
           <ul class="nav navbar-nav navbar-right">
-            <li class="if-logged-in"><a href="#" onclick="do_logout(); return false;" style="color: white">Log out</a></li>
+            <li class="if-logged-in"><a href="#" onclick="do_logout(); return false;">Log out</a></li>
           </ul>
         </div><!--/.navbar-collapse -->
       </div>
@@ -203,19 +127,12 @@
       {% include "munin.html" %}
       </div>
 
-      <hr>
-
       <footer>
         <p>This is a <a href="https://mailinabox.email">Mail-in-a-Box</a>.</p>
       </footer>
     </div> <!-- /container -->
 
-        <div id="ajax_loading_indicator" style="display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 100000; text-align: center; background-color: rgba(255,255,255,.75)">
-          <div style="margin: 20% auto">
-            <div><span class="fa fa-spinner fa-pulse"></span></div>
-            <div>Loading...</div>
-          </div>
-        </div>
+        <div id="ajax_loading_indicator"><div>Loading…</div></div>
 
         <div id="global_modal" class="modal fade" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
           <div class="modal-dialog modal-sm">
@@ -440,12 +357,16 @@ function show_panel(panelid) {
   if (window["show_" + panelid])
     window["show_" + panelid]();
 
+  // Mark the menu that the page is in.
+  $('.navbar-nav > li').removeClass('active').has('a[href="#' + panelid + '"]').addClass('active');
+
   current_panel = panelid;
   switch_back_to_panel = null;
 }
 
 window.onhashchange = function() {
-  var panelid = window.location.hash.substring(1);
+  var panelid = window.location.hash.substring(1) || 'welcome';
+  if (panelid == 'welcome' && !api_credentials) panelid = 'login';
   show_panel(panelid);
 };
 

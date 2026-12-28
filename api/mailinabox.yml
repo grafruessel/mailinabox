@@ -1482,6 +1482,31 @@ paths:
             text/html:
               schema:
                 type: string
+  /mail/statistics:
+    get:
+      tags:
+        - Mail
+      summary: Get mail statistics
+      description: Returns how much mail was received, sent and blocked in the last week, 4 weeks and 12 months, from the mail log.
+      operationId: getMailStatistics
+      x-codeSamples:
+        - lang: curl
+          source: |
+            curl -X GET "https://{host}/admin/mail/statistics" \
+              -u "<email>:<password>"
+      responses:
+        200:
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+        403:
+          description: Forbidden
+          content:
+            text/html:
+              schema:
+                type: string
   /mail/domains:
     get:
       tags:

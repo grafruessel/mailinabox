@@ -271,6 +271,18 @@ def mail_aliases_add():
 def mail_aliases_remove():
 	return remove_mail_alias(request.form.get('address', ''), env)
 
+@app.route('/mail/statistics')
+@authorized_personnel_only
+def mail_statistics():
+	import shutil
+	from mail_stats import get_report
+	disk = shutil.disk_usage(env['STORAGE_ROOT'])
+	return json_response({
+		**get_report(env),
+		"mailbox_sizes": { user["email"]: user["box_size"] for domain in get_mail_users_ex(env) for user in domain["users"] },
+		"disk": { "total": disk.total, "free": disk.free },
+	})
+
 @app.route('/mail/domains')
 @authorized_personnel_only
 def mail_domains():
