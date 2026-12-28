@@ -85,9 +85,9 @@ unzip -q /tmp/bootstrap.zip -d $assets_dir
 mv $assets_dir/bootstrap-$bootstrap_version-dist $assets_dir/bootstrap
 rm -f /tmp/bootstrap.zip
 
-# The control panel has the same browser tab icon as the webmail.
-cp conf/roundcube-skin/departures/images/favicon.ico $assets_dir/favicon.ico
-chmod 644 $assets_dir/favicon.ico
+# The control panel has the webmail's icon, for browser tabs and the phone's home screen.
+cp conf/roundcube-skin/departures/images/{favicon.ico,apple-touch-icon.png} $assets_dir/
+chmod 644 $assets_dir/{favicon.ico,apple-touch-icon.png}
 
 # Create an init script to start the management daemon and keep it
 # running after a reboot.
