@@ -62,6 +62,7 @@ Control panel and setup
 
 * The status checks accept DNSSEC and name servers run by an external DNS provider. A DS record that is really broken is still reported.
 * The `cryptography` library was updated because the old version has known vulnerabilities. A private key file it can't read no longer stops the certificate functions.
+* The control panel shows the same N icon as webmail in browser tabs and on the home screen of phones and tablets. Before, it had none of its own ([#22](https://github.com/grafruessel/mailinabox/pull/22)).
 * Setup no longer stops with a false "listed by Spamhaus" error when Spamhaus refuses to answer, as it does for public DNS resolvers.
 
 Mail encryption and reports
@@ -100,6 +101,7 @@ Webmail uses a theme called Departures, with a light and a dark mode. It extends
 * Phones have the menu and the message actions at the bottom ([#9](https://github.com/grafruessel/mailinabox/pull/9)).
 * Phones show more messages at once and have the site's icon at the top left of every view.
 * The site's icon at the top left opens the inbox on every screen size.
+* Webmail added to the home screen of a phone or tablet has the site's icon ([#22](https://github.com/grafruessel/mailinabox/pull/22)).
 * In dark mode, formatted messages with only black text have the dark background, and so has the editor. Messages with other colours stay on white ([#13](https://github.com/grafruessel/mailinabox/pull/13)).
 * Contacts have the same view as the mail list, with photo, company, address and phone number.
 
