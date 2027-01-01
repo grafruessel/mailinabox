@@ -61,6 +61,7 @@ Control panel and setup
 -----------------------
 
 * The status checks accept DNSSEC and name servers run by an external DNS provider. A DS record that is really broken is still reported.
+* The status checks connect to the mail servers of Google, T-Online, GMX, WEB.DE and Outlook every night, without sending mail. They tell a blocked port 25 from a single provider that is down or refuses the box. A provider that only refuses or filters the mail itself isn't noticed. Before, only Google was tested, and the test's output caused an email every night even when nothing had changed.
 * The `cryptography` library was updated because the old version has known vulnerabilities. A private key file it can't read no longer stops the certificate functions.
 * The control panel shows the same N icon as webmail in browser tabs and on the home screen of phones and tablets. Before, it had none of its own ([#22](https://github.com/grafruessel/mailinabox/pull/22)).
 * The control panel has the look of webmail, in light and dark, following the device's setting. On phones and tablets it uses the full width.
