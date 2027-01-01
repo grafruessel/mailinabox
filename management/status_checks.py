@@ -4,7 +4,7 @@
 # TLS certificates have been signed, etc., and if not tells the user
 # what to do next.
 
-import sys, os, os.path, re, datetime, multiprocessing.pool
+import sys, os, os.path, re, datetime, multiprocessing.pool, smtplib, time
 import asyncio
 import dateutil.parser, dateutil.relativedelta, dateutil.tz
 
@@ -64,7 +64,7 @@ def run_checks(rounded_values, env, output, pool, domains_to_check=None):
 
 	# perform other checks asynchronously
 
-	run_network_checks(env, output)
+	run_network_checks(rounded_values, env, output)
 	run_domain_checks(rounded_values, env, output, pool, domains_to_check=domains_to_check)
 
 def run_services_checks(env, output, pool):
@@ -293,24 +293,14 @@ def check_backup(rounded_values, env, output):
 			"This could happen if you have just enabled backups. In that case, check back tomorrow.")
 
 
-def run_network_checks(env, output):
+def run_network_checks(rounded_values, env, output):
 	# Also see setup/network-checks.sh.
 
 	output.add_heading("Network")
 
 	check_ufw(env, output)
 
-	# Stop if we cannot make an outbound connection on port 25. Many residential
-	# networks block outbound port 25 to prevent their network from sending spam.
-	# See if we can reach one of Google's MTAs with a 5-second timeout.
-	_code, ret = shell("check_call", ["/bin/nc", "-z", "-w5", "aspmx.l.google.com", "25"], trap=True)
-	if ret == 0:
-		output.print_ok("Outbound mail (SMTP port 25) is not blocked.")
-	else:
-		output.print_error("""Outbound mail (SMTP port 25) seems to be blocked by your network. You
-			will not be able to send any mail. Many residential networks block port 25 to prevent hijacked
-			machines from being able to send spam. A quick connection test to Google's mail server on port 25
-			failed.""")
+	check_outbound_mail(rounded_values, env, output)
 
 	# Stop if the IPv4 address is listed in the ZEN Spamhaus Block List.
 	# The user might have ended up on an IP address that was previously in use
@@ -329,6 +319,100 @@ def run_network_checks(env, output):
 	zen = query_dns(rev_ip6+'.zen.spamhaus.org', 'A', nxdomain=None)
 	evaluate_spamhaus_lookup(env['PUBLIC_IPV6'], 'IPv6', rev_ip6, output, zen)
 
+
+# Large mail providers that the box should be able to send mail to, and a domain of
+# each. Their mail servers are looked up in DNS because their names can change.
+OUTBOUND_MAIL_PROVIDERS = [
+	("Google", "gmail.com"),
+	("T-Online", "t-online.de"),
+	("GMX", "gmx.net"),
+	("WEB.DE", "web.de"),
+	("Outlook", "outlook.com"),
+]
+
+def check_outbound_mail(rounded_values, env, output):
+	# Many residential networks block outbound port 25 to prevent their network from
+	# sending spam, and some providers turn away addresses that they don't trust as soon
+	# as a server connects. See if we get a greeting from the providers' mail servers.
+	# No mail is sent.
+	# Wait longer for an answer at night than when someone is waiting for the control panel.
+	timeout = 15 if rounded_values else 5
+	def check_all(providers):
+		with multiprocessing.pool.ThreadPool(processes=len(providers)) as threads:
+			return dict(zip(providers, threads.map(lambda p: probe_mail_provider(p[1], env, timeout), providers)))
+
+	results = check_all(OUTBOUND_MAIL_PROVIDERS)
+
+	# In the nightly check, give providers with a problem a second chance a minute later,
+	# so that a short outage doesn't cause an email to the administrator.
+	failed = [p for p, (status, _) in results.items() if status != "ok"]
+	if rounded_values and failed:
+		time.sleep(60)
+		results.update(check_all(failed))
+
+	statuses = {status for status, _ in results.values()}
+	if statuses == {"unreachable"}:
+		names = ", ".join(name for name, _ in results)
+		output.print_error(f"""Outbound mail (SMTP port 25) seems to be blocked by your network. You
+			will not be able to send any mail. Many residential networks block port 25 to prevent hijacked
+			machines from being able to send spam. Connection tests to the mail servers of these providers
+			on port 25 all failed: {names}.""")
+		return
+	if statuses & {"ok", "refused", "no-greeting"}:
+		output.print_ok("Outbound mail (SMTP port 25) is not blocked.")
+
+	# The messages must not contain anything that differs from day to day, such as the
+	# text of a greeting, because the administrator gets an email when they change.
+	for (name, domain), (status, code) in results.items():
+		if status == "ok":
+			output.print_ok(f"{name}'s mail server accepts connections from this box.")
+		elif status == "refused":
+			output.print_error(f"""{name}'s mail server refuses connections from this box (code {code}). Mail to
+				{name} will probably not be delivered. The provider may be blocking this box's IP address.""")
+		elif status == "no-greeting":
+			output.print_warning(f"""{name}'s mail server closed the connection or did not answer in time. Mail to
+				{name} may be delayed.""")
+		elif status == "unreachable":
+			output.print_warning(f"""{name}'s mail server could not be reached. Mail to {name} may be delayed. This is
+				probably a problem at the provider if others can be reached.""")
+		else:
+			output.print_warning(f"The mail servers of {name} ({domain}) could not be looked up in DNS.")
+
+def probe_mail_provider(domain, env, timeout):
+	# Returns (status, SMTP code or None) for the best result among the domain's mail servers.
+	mxs = query_dns(domain, "MX", as_list=True)
+	if isinstance(mxs, str): # [Not Set] or [timeout]
+		return ("no-dns", None)
+
+	# Two servers are enough, and keep the check short if a provider is down.
+	best = ("unreachable", None)
+	for mx in sorted(mxs, key=lambda r: (r.preference, str(r.exchange)))[:2]:
+		result = probe_mail_server(str(mx.exchange).rstrip("."), env, timeout)
+		if result[0] == "ok":
+			return result
+		if best[0] == "unreachable" or result[0] == "refused":
+			best = result
+	return best
+
+def probe_mail_server(host, env, timeout, port=25):
+	# local_hostname is not sent, but without it smtplib looks up this machine's name.
+	smtp = smtplib.SMTP(local_hostname=env["PRIMARY_HOSTNAME"], timeout=timeout)
+	try:
+		code, _ = smtp.connect(host, port)
+		if code == 220:
+			return ("ok", None)
+		return ("refused", code) if 400 <= code <= 599 else ("no-greeting", None)
+	except smtplib.SMTPException:
+		# Connected, but the server closed the connection or didn't send a greeting in time.
+		return ("no-greeting", None)
+	except OSError:
+		return ("unreachable", None)
+	finally:
+		try:
+			if smtp.sock: smtp.quit()
+		except (smtplib.SMTPException, OSError):
+			pass
+		smtp.close()
 
 def evaluate_spamhaus_lookup(lookupaddress, lookuptype, lookupdomain, output, zen):
 	# See https://www.spamhaus.org/news/article/807/using-our-public-mirrors-check-your-return-codes-now. for
