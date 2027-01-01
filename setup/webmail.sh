@@ -185,6 +185,9 @@ cat > $RCM_CONFIG <<EOF;
 /* prevent CSRF, requires php 7.3+ */
 \$config['session_samesite'] = 'Strict';
 \$config['quota_zero_as_unlimited'] = true;
+/* Senders whose remote images are always allowed go to Roundcube's own list, never to a synced address book */
+\$config['collected_senders'] = true;
+\$config['dont_override'] = array('collected_senders');
 ?>
 EOF
 
